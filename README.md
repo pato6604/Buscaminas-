@@ -1,2 +1,1 @@
-cambie el readme de nuevo
-cambio_1234 
+mariano: ejercicio 3 (crear juego) agrego ["tablero"] al estado aunque se contradice con especificacion, suponemos error en especificacion
