@@ -1,1 +1,1 @@
-mariano: ejercicio 3 (crear juego) agrego ["tablero"] al estado aunque se contradice con especificacion, suponemos error en especificacion
+ej 6 no anda

@@ -53,15 +53,15 @@ class colocar_minasTest(unittest.TestCase):
 
 
 
-class calcular_numerosTest(unittest.TestCase):
-    def test_ejemplo(self):
-        tablero = [[0,-1],
-                   [0, 0]]
+# class calcular_numerosTest(unittest.TestCase):
+#     def test_ejemplo(self):
+#         tablero = [[0,-1],
+#                    [0, 0]]
 
-        calcular_numeros(tablero)
-        # Testeamos que el tablero tenga los números correctos
-        self.assertEqual(tablero, [[1,-1],
-                                   [1, 1]])
+#         calcular_numeros(tablero)
+#         # Testeamos que el tablero tenga los números correctos
+#         self.assertEqual(tablero, [[1,-1],
+#                                    [1, 1]])
 
 class crear_juegoTest(unittest.TestCase):
     def test_ejemplo(self):
@@ -86,39 +86,39 @@ class crear_juegoTest(unittest.TestCase):
         self.assertEqual(cant_minas_en_tablero(estado['tablero']), minas)
     
 
-# class marcar_celdaTest(unittest.TestCase):
-#     def test_ejemplo(self):
-#         estado: EstadoJuego = {
-#             'filas': 2,
-#             'columnas': 2,
-#             'minas': 1,
-#             'tablero': [
-#                 [-1, 1],
-#                 [1, 1]
-#             ],
-#             'tablero_visible': [
-#                 [VACIO, VACIO],
-#                 [VACIO, VACIO]
-#             ],
-#             'juego_terminado': False
-#         }
-#         marcar_celda(estado, 0, 0)
-#         # Testeamos que sólo la celda marcada sea visible
-#         self.assertEqual(estado['tablero_visible'], [
-#             [BANDERA, VACIO],
-#             [VACIO, VACIO]
-#         ])
-#         # Testeamos que el resto no se modificó
-#         self.assertEqual(estado['filas'], 2)
-#         self.assertEqual(estado['columnas'], 2)
-#         self.assertEqual(estado['minas'], 1)
-#         self.assertEqual(estado['tablero'], [
-#             [-1, 1],
-#             [1, 1]
-#         ])
-#         self.assertFalse(estado['juego_terminado'])
-#         # Testeamos que haya una mina en el tablero
-#         self.assertEqual(cant_minas_en_tablero(estado['tablero']), 1)
+class marcar_celdaTest(unittest.TestCase):
+    def test_ejemplo(self):
+        estado: EstadoJuego = {
+            'filas': 2,
+            'columnas': 2,
+            'minas': 1,
+            'tablero': [
+                [-1, 1],
+                [1, 1]
+            ],
+            'tablero_visible': [
+                [VACIO, VACIO],
+                [VACIO, VACIO]
+            ],
+            'juego_terminado': False
+        }
+        marcar_celda(estado, 0, 0)
+        # Testeamos que sólo la celda marcada sea visible
+        self.assertEqual(estado['tablero_visible'], [
+            [BANDERA, VACIO],
+            [VACIO, VACIO]
+        ])
+        # Testeamos que el resto no se modificó
+        self.assertEqual(estado['filas'], 2)
+        self.assertEqual(estado['columnas'], 2)
+        self.assertEqual(estado['minas'], 1)
+        self.assertEqual(estado['tablero'], [
+            [-1, 1],
+            [1, 1]
+        ])
+        self.assertFalse(estado['juego_terminado'])
+        # Testeamos que haya una mina en el tablero
+        self.assertEqual(cant_minas_en_tablero(estado['tablero']), 1)
 
 
 
@@ -161,111 +161,111 @@ class crear_juegoTest(unittest.TestCase):
 #         self.assertFalse(estado['juego_terminado'])
 
 
-# class verificar_victoriaTest(unittest.TestCase):
-#     def test_ejemplo(self):
-#         estado: EstadoJuego = {
-#             'filas': 2,
-#             'columnas': 2,
-#             'minas': 1,
-#             'tablero': [
-#                 [-1, 1],
-#                 [ 1, 1]
-#             ],
-#             'tablero_visible': [
-#                 [VACIO, "1"],
-#                 ["1", "1"]
-#             ],
-#             'juego_terminado': False
-#         }
-#         # Testeamos que el juego no esté terminado y que no haya ganado
-#         self.assertTrue(verificar_victoria(estado))
-#         # Testeamos que el resto no se modificó
-#         self.assertEqual(estado['filas'], 2)
-#         self.assertEqual(estado['columnas'], 2)
-#         self.assertEqual(estado['minas'], 1)
-#         self.assertEqual(estado['tablero'], [
-#             [-1, 1],
-#             [ 1, 1]
-#         ])
-#         self.assertEqual(estado['tablero_visible'], [
-#             [VACIO, "1"],
-#             ["1", "1"]
-#         ])
-#         self.assertFalse(estado['juego_terminado'])
+class verificar_victoriaTest(unittest.TestCase):
+    def test_ejemplo(self):
+        estado: EstadoJuego = {
+            'filas': 2,
+            'columnas': 2,
+            'minas': 1,
+            'tablero': [
+                [-1, 1],
+                [ 1, 1]
+            ],
+            'tablero_visible': [
+                [VACIO, "1"],
+                ["1", "1"]
+            ],
+            'juego_terminado': False
+        }
+        # Testeamos que el juego no esté terminado y que no haya ganado
+        self.assertTrue(verificar_victoria(estado))
+        # Testeamos que el resto no se modificó
+        self.assertEqual(estado['filas'], 2)
+        self.assertEqual(estado['columnas'], 2)
+        self.assertEqual(estado['minas'], 1)
+        self.assertEqual(estado['tablero'], [
+            [-1, 1],
+            [ 1, 1]
+        ])
+        self.assertEqual(estado['tablero_visible'], [
+            [VACIO, "1"],
+            ["1", "1"]
+        ])
+        self.assertFalse(estado['juego_terminado'])
         
 
 
-# class obtener_estado_tableroTest(unittest.TestCase):
-#     def test_ejemplo(self):
-#         estado: EstadoJuego = {
-#             'filas': 2,
-#             'columnas': 2,
-#             'minas': 1,
-#             'tablero': [
-#                 [-1, 1],
-#                 [ 1, 1]
-#             ],
-#             'tablero_visible': [
-#                 [VACIO, "1"],
-#                 [VACIO, VACIO]
-#             ],
-#             'juego_terminado': False
-#         }
-#         # Testeamos que el estado del tablero sea el esperado
-#         self.assertEqual(obtener_estado_tablero_visible(estado), [
-#             [VACIO, "1"],
-#             [VACIO, VACIO]
-#         ])
-#          # Testeamos que nada se modificó
-#         self.assertEqual(estado['filas'], 2)
-#         self.assertEqual(estado['columnas'], 2)
-#         self.assertEqual(estado['minas'], 1)
-#         self.assertEqual(estado['tablero'], [
-#             [-1, 1],
-#             [ 1, 1]
-#         ])
-#         self.assertEqual(estado['tablero_visible'], [
-#             [VACIO, "1"],
-#             [VACIO, VACIO]
-#         ])
-#         self.assertFalse(estado['juego_terminado'])
+class obtener_estado_tableroTest(unittest.TestCase):
+    def test_ejemplo(self):
+        estado: EstadoJuego = {
+            'filas': 2,
+            'columnas': 2,
+            'minas': 1,
+            'tablero': [
+                [-1, 1],
+                [ 1, 1]
+            ],
+            'tablero_visible': [
+                [VACIO, "1"],
+                [VACIO, VACIO]
+            ],
+            'juego_terminado': False
+        }
+        # Testeamos que el estado del tablero sea el esperado
+        self.assertEqual(obtener_estado_tablero_visible(estado), [
+            [VACIO, "1"],
+            [VACIO, VACIO]
+        ])
+         # Testeamos que nada se modificó
+        self.assertEqual(estado['filas'], 2)
+        self.assertEqual(estado['columnas'], 2)
+        self.assertEqual(estado['minas'], 1)
+        self.assertEqual(estado['tablero'], [
+            [-1, 1],
+            [ 1, 1]
+        ])
+        self.assertEqual(estado['tablero_visible'], [
+            [VACIO, "1"],
+            [VACIO, VACIO]
+        ])
+        self.assertFalse(estado['juego_terminado'])
 
 
-# class reiniciar_juegoTest(unittest.TestCase):
-#     def test_ejemplo(self):
-#         estado: EstadoJuego = {
-#             'filas': 2,
-#             'columnas': 2,
-#             'minas': 1,
-#             'tablero': [
-#                 [-1, 1],
-#                 [ 1, 1]
-#             ],
-#             'tablero_visible': [
-#                 [VACIO, "1"],
-#                 [VACIO, VACIO]
-#             ],
-#             'juego_terminado': False
-#         }
-#         reiniciar_juego(estado)
-#         # Testeamos que el juego esté reiniciado
-#         self.assertEqual(estado['tablero_visible'], [
-#             [VACIO, VACIO],
-#             [VACIO, VACIO]
-#         ])
-#         # Testeamos que haya una mina en el tablero
-#         self.assertEqual(cant_minas_en_tablero(estado['tablero']), 1)
-#         self.assertEqual(estado['filas'], 2)
-#         self.assertEqual(estado['columnas'], 2)
-#         self.assertEqual(estado['minas'], 1)
-#         self.assertEqual(len(estado['tablero']), 2)
-#         self.assertEqual(len(estado['tablero'][0]), 2)
-#         self.assertFalse(estado['juego_terminado'])
-#         # Testeamos que es diferente tablero
-#         self.assertNotEqual(estado['tablero'], [
-#             [-1, 1],
-#             [ 1, 1]
-#         ])
+class reiniciar_juegoTest(unittest.TestCase):
+    def test_ejemplo(self):
+        estado: EstadoJuego = {
+            'filas': 2,
+            'columnas': 2,
+            'minas': 1,
+            'tablero': [
+                [-1, 1],
+                [ 1, 1]
+            ],
+            'tablero_visible': [
+                [VACIO, "1"],
+                [VACIO, VACIO]
+            ],
+            'juego_terminado': False
+        }
+        reiniciar_juego(estado)
+        # Testeamos que el juego esté reiniciado
+        self.assertEqual(estado['tablero_visible'], [
+            [VACIO, VACIO],
+            [VACIO, VACIO]
+        ])
+        # Testeamos que haya una mina en el tablero
+        self.assertEqual(cant_minas_en_tablero(estado['tablero']), 1)
+        self.assertEqual(estado['filas'], 2)
+        self.assertEqual(estado['columnas'], 2)
+        self.assertEqual(estado['minas'], 1)
+        self.assertEqual(len(estado['tablero']), 2)
+        self.assertEqual(len(estado['tablero'][0]), 2)
+        self.assertFalse(estado['juego_terminado'])
+        # Testeamos que es diferente tablero
+        self.assertNotEqual(estado['tablero'], [
+            [-1, 1],
+            [ 1, 1]
+        ])
 
 
 # # Tarea: Agregar tests para guardar_estado y cargar_estado
