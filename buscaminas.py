@@ -220,18 +220,36 @@ def descubrir_celda(estado: EstadoJuego, fila: int, columna: int) -> None:
 # estado: EstadoJuego = crear_juego(5,5,5)
 
 def verificar_victoria(estado: EstadoJuego) -> bool:
-    sumatoria: int = 0
-    celdas_a_descubrir: int = (estado['filas'] * estado['columnas']) - estado["minas"]
 
-    for fila in estado["tablero_visible"]:
-        for celda in fila:
-            if celda != BANDERA and celda != BOMBA and celda != VACIO:
+    sumatoria: int = 0
+    celdas_a_descubrir: int = (estado['filas'] * estado['columnas']) - estado["minas"] 
+    tablero_visible = estado['tablero_visible']
+    for fila in range(len(tablero_visible)):
+        for col in range(len(tablero_visible[0])):
+            if estado['tablero'][fila][col] != -1 and tablero_visible[fila][col] != VACIO and tablero_visible[fila][col] != BOMBA:
                 sumatoria += 1
-        
+
     if celdas_a_descubrir == sumatoria:
         return True
     else: 
         return False
+
+estado_test = {
+        "filas": 3,
+        "columnas":3,
+        "minas": 1,
+        "tablero": [
+            [-1,1,0],
+            [1,1,0],
+            [0,0,0],
+        ],
+        "tablero_visible": [
+            [VACIO, "1","0"],
+            ["1", "1","0"],
+            ["0", "0","0"],
+        ],
+        "juego_terminado": False
+    }
 
 def reiniciar_juego(estado: EstadoJuego) -> None:
 
@@ -244,8 +262,56 @@ def reiniciar_juego(estado: EstadoJuego) -> None:
     estado['tablero_visible'] = crear_tablero_visible(estado['filas'], estado['columnas'])
     return
 
+def eliminar_espacios (s: str) -> str:
+    s_dos = ""
+    for i in s:
+        if i != ' ':
+            s_dos= s_dos + i
+    return s_dos
+
 def guardar_estado(estado: EstadoJuego, ruta_directorio: str) -> None:
+
+    tablero = estado['tablero']
+    tablero_visible = estado['tablero_visible']
+
+    archivo_tablero = open(ruta_directorio + '/tablero.txt', 'w')
+    # tablero_txt = archivo_tablero.read()
+
+    archivo_tablero_visible = open(ruta_directorio + '/tablero_visible.txt', 'w')
+    # tablero_visible_txt = archivo_tablero_visible.read()
+
+    linea_de_ceros:str = ""
+
+    for fila in range(len(tablero)):
+        if fila == len(tablero) -1:
+            linea_de_ceros = linea_de_ceros + str(0) 
+        else: 
+            linea_de_ceros = linea_de_ceros + str(0)+","
+
+    for fila in range(len(tablero)):
+        linea: str = ""
+        for i in range(len(tablero[0])):
+            if i == len(tablero[0])-1:
+                linea= linea+str(tablero[fila][i])
+            else:
+                linea= linea+str(tablero[fila][i])+","
+        linea = linea + "\n"
+        if linea == linea_de_ceros + '\n':
+            linea = ""
+        else:
+            # print(linea == "0,0,0\n")
+            archivo_tablero.writelines(linea)
+        linea = ""
+    archivo_tablero.close()
+    archivo_tablero_visible.close()
+
+    # print('inicio')
+    # for i in linea_de_ceros:
+    #     print(i)
+    # print('final')
     return
+
+guardar_estado(estado_test, './dir')
 
 def cargar_estado(estado: EstadoJuego, ruta_directorio: str) -> bool:
     return False
