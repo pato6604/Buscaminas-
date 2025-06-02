@@ -123,8 +123,6 @@ def crear_juego(filas:int, columnas:int, minas:int) -> EstadoJuego:
     
     return res
 
-print(crear_juego(5,5,5))
-
 def obtener_estado_tablero_visible(estado: EstadoJuego) -> list[list[str]]:
     return estado["tablero_visible"]
 
@@ -199,22 +197,27 @@ def descubrir_celda(estado: EstadoJuego, fila: int, columna: int) -> None:
     # fila y columna son indices
     # requiere que la celda de tablero_visible este VACIA
     
-    celda_invisible = estado['tablero'][fila][columna]
+    tablero: list[list[int]] = estado['tablero']
+
+    celda_invisible = tablero[fila][columna]
     
     if celda_invisible == -1:
         estado["tablero_visible"][fila][columna] = BOMBA
+        estado['juego_terminado'] = True
+
+        # mostrar todas las bombas
+        for fila_tablero in range(len(tablero)):
+            for celda in range(len(estado["tablero"][0])):
+                if tablero[fila_tablero][celda] == -1:
+                    estado['tablero_visible'][fila_tablero][celda] = BOMBA
+
     if celda_invisible > 0:
         estado["tablero_visible"][fila][columna] = str(celda_invisible)
     if celda_invisible == 0:
         descubir_celdas_ceros(estado, (fila, columna), lista_ceros)
     return
 
-estado: EstadoJuego = crear_juego(5,5,5)
-
-# print(estado['tablero'])
-# print(estado['tablero_visible'])
-# descubrir_celda(estado, 1,2)
-# print(estado['tablero_visible'])
+# estado: EstadoJuego = crear_juego(5,5,5)
 
 def verificar_victoria(estado: EstadoJuego) -> bool:
     sumatoria: int = 0
@@ -229,8 +232,6 @@ def verificar_victoria(estado: EstadoJuego) -> bool:
         return True
     else: 
         return False
-
-
 
 def reiniciar_juego(estado: EstadoJuego) -> None:
 

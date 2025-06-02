@@ -1,1 +1,1 @@
-- reiniciar juego no es correcto, crea tablero con todo ceros y no verifica q sean distintos tableros
+-
