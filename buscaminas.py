@@ -206,7 +206,6 @@ def descubrir_celda(estado: EstadoJuego, fila: int, columna: int) -> None:
     if celda_invisible > 0:
         estado["tablero_visible"][fila][columna] = str(celda_invisible)
     if celda_invisible == 0:
-        # estado['tablero_visible'][fila][columna] = "0"
         descubir_celdas_ceros(estado, (fila, columna), lista_ceros)
     return
 
@@ -234,9 +233,13 @@ def verificar_victoria(estado: EstadoJuego) -> bool:
 
 
 def reiniciar_juego(estado: EstadoJuego) -> None:
+
+    tablero = colocar_minas(estado['filas'], estado['columnas'], estado['minas'])
+    calcular_numeros(tablero)
+
     estado['juego_terminado'] = False
     # verificar que sea distinta con fun auxiliar
-    estado['tablero'] = colocar_minas(estado['filas'], estado['columnas'], estado['minas'])
+    estado['tablero'] = tablero
     estado['tablero_visible'] = crear_tablero_visible(estado['filas'], estado['columnas'])
     return
 
