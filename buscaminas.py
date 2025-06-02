@@ -15,16 +15,18 @@ def existe_archivo(ruta_directorio: str, nombre_archivo:str) -> bool:
     return os.path.exists(os.path.join(ruta_directorio, nombre_archivo))
 
 def colocar_minas(filas:int, columnas: int, minas:int) -> list[list[int]]:
-
+    # FILAS Y COLUMNAS NO ES INDICE
     tablero:list[list[int]] = []
 
     # inicializa el tablero con todo 0
-    def crear_tablero_de_ceros (filas:int, columnas: int) -> list[list[int]]:
+    def crear_tablero_de_ceros (filas:int, columnas: int) -> None:
+    # FILAS Y COLUMNAS NO ES INDICE
+
         for fila in range(filas):
             tablero.append([])
             for col in range(columnas):
                 tablero[fila].append(0)
-        return tablero
+        return 
     
     crear_tablero_de_ceros(filas, columnas)
 
@@ -46,7 +48,7 @@ def colocar_minas(filas:int, columnas: int, minas:int) -> list[list[int]]:
 def es_pos_valida (tablero: list[list[int]], celda: tuple[int,int]) -> bool:
     # REQUIERE CELDA ES INDEX
     filas_tablero:int = len(tablero)-1
-    columnas_tablero:int = len(tablero[0])
+    columnas_tablero:int = len(tablero[0])-1
 
     x: int = celda[0]
     y: int = celda[1]
@@ -62,49 +64,33 @@ def calcular_numeros(tablero: list[list[int]]) -> None:
     def cant_bombas (tablero: list[list[int]], celda: tuple[int,int]) -> int: 
         # requiere que celda pertenece a tablero y sea el indice
         
-        # list_posiciones: list[tuple[int,int]] = [
-        #     (x-1,y-1), 
-        #     (x-1,y), 
-        #     (x-1,y+1), 
-        #     (x,y-1),
-        #     (x,y+1), 
-        #     (x+1,y-1), 
-        #     (x+1,y),
-        #     (x+1,y+1)
-        # ]
-        
         cant_bombas: int = 0
         x:int = celda[0] 
         y: int = celda[1] 
         
-        # fila arriba
-        if es_pos_valida(tablero, (x-1, y-1)) and (tablero[x-1][y-1] == -1):
-            cant_bombas += 1
-        if es_pos_valida(tablero, ( x-1, y)) and (tablero[x-1][y] == -1):
-            cant_bombas += 1
-        if es_pos_valida(tablero, ( x-1, y+1)) and (tablero[x-1][y+1] == -1):
-            cant_bombas += 1
-            
-        #fila actual
-        if es_pos_valida(tablero, ( x, y-1)) and (tablero[x][y-1] == -1):
-            cant_bombas += 1
-        if es_pos_valida(tablero, ( x, y+1)) and (tablero[x][y+1] == -1):
-            cant_bombas += 1
-            
-        # fila abajo
-        if es_pos_valida(tablero, (x+1, y-1)) and (tablero[x+1][y-1] == -1):
-            cant_bombas += 1
-        if es_pos_valida(tablero, (x+1, y)) and (tablero[x+1][y] == -1):
-            cant_bombas += 1
-        if es_pos_valida(tablero, (x+1, y+1)) and (tablero[x+1][y+1] == -1):
-            cant_bombas += 1
-            
+        list_posiciones: list[tuple[int,int]] = [
+            (x-1,y-1), 
+            (x-1,y), 
+            (x-1,y+1), 
+            (x,y-1),
+            (x,y+1), 
+            (x+1,y-1), 
+            (x+1,y),
+            (x+1,y+1)
+        ]
+        
+        for coord in list_posiciones:
+            if es_pos_valida(tablero, coord) and tablero[coord[0]][coord[1]] == -1:
+                cant_bombas += 1
+        
         return cant_bombas
         
     for fila in range(len(tablero)):
+        # 0,2
         for col in range(len(tablero)):
+            # 0,2
             if tablero[fila][col] != -1:
-                tablero[fila][col] = cant_bombas(tablero, (fila-1, col-1))
+                tablero[fila][col] = cant_bombas(tablero, (fila, col))
     return
 
 def crear_tablero_visible (filas:int, columnas: int) -> list[list[str]]:
@@ -118,18 +104,26 @@ def crear_tablero_visible (filas:int, columnas: int) -> list[list[str]]:
 
     return tablero_visible
                 
+                
+                
 def crear_juego(filas:int, columnas:int, minas:int) -> EstadoJuego:
+
+    tablero: list[list[int]] = colocar_minas(filas, columnas, minas)
+
+    calcular_numeros(tablero)
 
     res: EstadoJuego = {
         "filas": filas,
         "columnas":columnas,
         "minas": minas,
-        "tablero": colocar_minas(filas,columnas,minas),
+        "tablero": tablero,
         "tablero_visible": crear_tablero_visible(filas, columnas),
         "juego_terminado": False
     }
     
     return res
+
+print(crear_juego(5,5,5))
 
 def obtener_estado_tablero_visible(estado: EstadoJuego) -> list[list[str]]:
     return estado["tablero_visible"]
@@ -150,8 +144,11 @@ def marcar_celda(estado: EstadoJuego, fila: int, columna: int) -> None:
     if estado['tablero_visible'][fila][columna] == BANDERA:
         estado['tablero_visible'][fila][columna] = VACIO    
         return
+
+# EJERCICIO 6 ---------------------------------------------------------------------------------
     
-# REVELA LA CELDA Y SI ES CERO AGREGA LA COORDENADA A UNA LISTA DE PARAMETRO PARA QUE RECORRA ESAS COORDENADAS RECURSIVAMENTE
+# REVELA LA CELDA SI ES NUMERO Y SI ES CERO AGREGA LA COORDENADA A UNA LISTA DE PARAMETRO PARA QUE RECORRA ESAS COORDENADAS RECURSIVAMENTE
+# NO REVELA LOS CEROS!!
 def celdas_adyacentes (estado: EstadoJuego, celda:tuple[int,int], lista_ceros: list[tuple[int,int]]) -> None:
     # requiere celda y lista de ceros sean coordenadas de tipo indice
     tablero = estado['tablero']
@@ -169,28 +166,31 @@ def celdas_adyacentes (estado: EstadoJuego, celda:tuple[int,int], lista_ceros: l
         (x+1,y),
         (x+1,y+1)
         ]
-
+    
+    # POR CADA CELDA ADYACENTE A LA CELDA SELECCIONADA...
     for coords in list_posiciones:
-        if es_pos_valida(tablero, coords) and tablero_visible[coords[0]][coords[1]] != VACIO:
-            list_posiciones.remove(coords)
-        if es_pos_valida(tablero, coords) and (tablero[coords[0]][coords[1]] == 0):
+        # if es_pos_valida(tablero, coords) and (tablero[coords[0]][coords[1]] == 0):
+        if (es_pos_valida(tablero, coords) and (tablero[coords[0]][coords[1]] == 0)) and tablero_visible[coords[0]][coords[1]] != '0':
             lista_ceros.append(coords)
-            if tablero_visible[coords[0]][coords[1]] == VACIO:
-                tablero_visible[coords[0]][coords[1]] = str(tablero[coords[0]][coords[1]])
+        # SI ES POSICION VALIDA Y ES UN NUMERO, DESCUBRILO
         if es_pos_valida(tablero, coords) and (tablero[coords[0]][coords[1]] > 0):
             tablero_visible[coords[0]][coords[1]] = str(tablero[coords[0]][coords[1]])
+    if celda in lista_ceros:
+        lista_ceros.remove(celda)
+    return
             
+lista_ceros: list[tuple[int,int]] = []
 
 # REVELA LOS NUMEROS ADYACENTES A LAS BOMBAS Y LOS CAMINOS DE CEROS RECURSIVAMENTE
-def descubir_celdas_ceros (estado: EstadoJuego, celda: tuple[int,int]) -> None :
+def descubir_celdas_ceros (estado: EstadoJuego, celda: tuple[int,int], lista_ceros: list[tuple[int,int]]) -> None :
     # requiere celda es posicion de tipo index, lo mismo lista_ceros
     
-    lista_ceros: list[tuple[int,int]] = []
-
-    celdas_adyacentes(estado, celda, lista_ceros) # mete las posiciones de los 0 adyacentes y descubre las celdas 
+    estado['tablero_visible'][celda[0]][celda[1]] = "0"
     
+    celdas_adyacentes(estado, celda, lista_ceros) # mete las posiciones de los 0 adyacentes y descubre las celdas 
     for celda in lista_ceros:
-        descubir_celdas_ceros(estado, celda)
+        descubir_celdas_ceros(estado, celda, lista_ceros)
+    return
 
 # SI LA CELDA ES BOMBA, LA REVELA
 # SI LA CELDA ES UN NUMERO, LO REVELA
@@ -206,9 +206,16 @@ def descubrir_celda(estado: EstadoJuego, fila: int, columna: int) -> None:
     if celda_invisible > 0:
         estado["tablero_visible"][fila][columna] = str(celda_invisible)
     if celda_invisible == 0:
-        estado['tablero_visible'][fila][columna] = "0"
-        descubir_celdas_ceros(estado, (fila, columna))
+        # estado['tablero_visible'][fila][columna] = "0"
+        descubir_celdas_ceros(estado, (fila, columna), lista_ceros)
     return
+
+estado: EstadoJuego = crear_juego(5,5,5)
+
+# print(estado['tablero'])
+# print(estado['tablero_visible'])
+# descubrir_celda(estado, 1,2)
+# print(estado['tablero_visible'])
 
 def verificar_victoria(estado: EstadoJuego) -> bool:
     sumatoria: int = 0
@@ -225,20 +232,6 @@ def verificar_victoria(estado: EstadoJuego) -> bool:
         return False
 
 
-estado: EstadoJuego = {
-            'filas': 2,
-            'columnas': 2,
-            'minas': 1,
-            'tablero': [
-                [-1,1],
-                [1,1]
-            ],
-            'tablero_visible': [
-                [VACIO, "1"],
-                [VACIO, VACIO]
-            ],
-            'juego_terminado': False
-        }
 
 def reiniciar_juego(estado: EstadoJuego) -> None:
     estado['juego_terminado'] = False
