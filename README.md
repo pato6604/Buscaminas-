@@ -2,7 +2,7 @@
 - verificar bomba
 - reiniciar debe verificar qu tableros distintos
 - ej 5 falta no podes poner bandera si el juego termino
-- falta booleando de ganar en el 6
+- falta booleano de ganar en el 6
 
 - casos de test
 
@@ -41,3 +41,6 @@ ej 8:
     juego termiando = false
     que el tablero generado sea distinto
     todas las celdas visibles sean vacias
+
+OBS:
+    CALCULAR_NUMEROS AHORA DEVUELVE EL TABLERO, NO CAMBIA LA ESPECIFICACION

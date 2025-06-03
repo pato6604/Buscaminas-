@@ -63,7 +63,7 @@ def es_pos_valida (tablero: list[list[int]], celda: tuple[int,int]) -> bool:
 
 # EJERCICIO 2 ------------------------------------------------------------------------------------
 
-def calcular_numeros(tablero: list[list[int]]) -> None:
+def calcular_numeros(tablero: list[list[int]]) -> list[list[int]]:
     # DEVUELVE LA CANTIDAD DE BOMBAS ADYACENTES DE UNA CELDA
     def cant_bombas (tablero: list[list[int]], celda: tuple[int,int]) -> int: 
         # requiere que celda pertenece a tablero y sea el indice
@@ -95,7 +95,8 @@ def calcular_numeros(tablero: list[list[int]]) -> None:
             # 0,2
             if tablero[fila][col] != -1:
                 tablero[fila][col] = cant_bombas(tablero, (fila, col))
-    return
+
+    return tablero
 
 def crear_tablero_visible (filas:int, columnas: int) -> list[list[str]]:
 
@@ -112,15 +113,11 @@ def crear_tablero_visible (filas:int, columnas: int) -> list[list[str]]:
                 
 def crear_juego(filas:int, columnas:int, minas:int) -> EstadoJuego:
 
-    tablero: list[list[int]] = colocar_minas(filas, columnas, minas)
-
-    calcular_numeros(tablero)
-
     res: EstadoJuego = {
         "filas": filas,
         "columnas":columnas,
         "minas": minas,
-        "tablero": tablero,
+        "tablero": calcular_numeros(colocar_minas(filas, columnas, minas)),
         "tablero_visible": crear_tablero_visible(filas, columnas),
         "juego_terminado": False
     }
@@ -245,18 +242,17 @@ def verificar_victoria(estado: EstadoJuego) -> bool:
         return False
 
 estado_test = {
-        "filas": 3,
-        "columnas":3,
+        "filas": 2,
+        "columnas":2,
         "minas": 1,
         "tablero": [
-            [-1,1,0],
-            [1,1,0],
-            [0,0,0],
+            [-1,1],
+            [1,1]
         ],
         "tablero_visible": [
-            [VACIO, "1","0"],
-            ["1", "1","0"],
-            ["0", "0","0"],
+            [VACIO, VACIO],
+            [VACIO, VACIO],
+            [VACIO, VACIO]
         ],
         "juego_terminado": False
     }
@@ -265,12 +261,14 @@ estado_test = {
 
 def reiniciar_juego(estado: EstadoJuego) -> None:
 
-    tablero = colocar_minas(estado['filas'], estado['columnas'], estado['minas'])
-    calcular_numeros(tablero)
+    tablero_nuevo: list[list[int]] = calcular_numeros(colocar_minas(estado['filas'], estado['columnas'], estado['minas']))
+    
+    # verifica que si el tablero es igual que el anterior que genere uno nuevo
+    while estado['tablero'] == tablero_nuevo:
+        tablero_nuevo = calcular_numeros(colocar_minas(estado['filas'], estado['columnas'], estado['minas']))
 
+    estado['tablero'] = tablero_nuevo
     estado['juego_terminado'] = False
-    # verificar que sea distinta con fun auxiliar
-    estado['tablero'] = tablero
     estado['tablero_visible'] = crear_tablero_visible(estado['filas'], estado['columnas'])
     return
 
@@ -313,16 +311,11 @@ def guardar_estado(estado: EstadoJuego, ruta_directorio: str) -> None:
         if linea == linea_de_ceros + '\n':
             linea = ""
         else:
-            # print(linea == "0,0,0\n")
             archivo_tablero.writelines(linea)
         linea = ""
     archivo_tablero.close()
     archivo_tablero_visible.close()
 
-    # print('inicio')
-    # for i in linea_de_ceros:
-    #     print(i)
-    # print('final')
     return
 
 guardar_estado(estado_test, './dir')
