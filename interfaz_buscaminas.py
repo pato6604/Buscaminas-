@@ -8,7 +8,7 @@ class InterfazBuscaminas:
     def __init__(self, root):
         self.root = root
         self.root.title("Buscaminas")
-        self.estado_juego = crear_juego(8, 8, 5)
+        self.estado_juego = crear_juego(8, 8, 2)
         self.botones = []
         self.crear_interfaz()
         self.actualizar_interfaz()
@@ -110,7 +110,6 @@ class InterfazBuscaminas:
 
         descubrir_celda(self.estado_juego, fila, columna)
         self.actualizar_interfaz()
-
         if self.estado_juego['juego_terminado']:
             if verificar_victoria(self.estado_juego):
                 messagebox.showinfo(

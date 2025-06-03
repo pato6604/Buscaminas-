@@ -1,8 +1,7 @@
-- hay bugs en ejercicio 6
+- hay bugs en ejercicio 6****
 - verificar bomba
-- reiniciar debe verificar qu tableros distintos
 - ej 5 falta no podes poner bandera si el juego termino
-- falta booleano de ganar en el 6
+- falta booleano de ganar en el 6!!!
 
 - casos de test
 

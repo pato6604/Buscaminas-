@@ -6,3 +6,5 @@ __pycache__/
 *.py[cod]
 *$py.class
 .coverage
+tablero.txt
+tablero_visible.txt
