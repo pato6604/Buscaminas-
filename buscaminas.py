@@ -14,6 +14,8 @@ def existe_archivo(ruta_directorio: str, nombre_archivo:str) -> bool:
     """Chequea si existe el archivo en la ruta dada"""
     return os.path.exists(os.path.join(ruta_directorio, nombre_archivo))
 
+# EJERCICIO 1 ------------------------------------------------------------------------------------
+
 def colocar_minas(filas:int, columnas: int, minas:int) -> list[list[int]]:
     # FILAS Y COLUMNAS NO ES INDICE
     tablero:list[list[int]] = []
@@ -58,6 +60,8 @@ def es_pos_valida (tablero: list[list[int]], celda: tuple[int,int]) -> bool:
     if x < 0 or x > filas_tablero:
         return False
     return True
+
+# EJERCICIO 2 ------------------------------------------------------------------------------------
 
 def calcular_numeros(tablero: list[list[int]]) -> None:
     # DEVUELVE LA CANTIDAD DE BOMBAS ADYACENTES DE UNA CELDA
@@ -104,7 +108,7 @@ def crear_tablero_visible (filas:int, columnas: int) -> list[list[str]]:
 
     return tablero_visible
                 
-                
+# EJERCICIO 3 ------------------------------------------------------------------------------------                
                 
 def crear_juego(filas:int, columnas:int, minas:int) -> EstadoJuego:
 
@@ -123,8 +127,12 @@ def crear_juego(filas:int, columnas:int, minas:int) -> EstadoJuego:
     
     return res
 
+# EJERCICIO 4 ------------------------------------------------------------------------------------
+
 def obtener_estado_tablero_visible(estado: EstadoJuego) -> list[list[str]]:
     return estado["tablero_visible"]
+
+# EJERCICIO 5 ------------------------------------------------------------------------------------
 
 def marcar_celda(estado: EstadoJuego, fila: int, columna: int) -> None:
     # fila y columna es por indice**
@@ -219,6 +227,8 @@ def descubrir_celda(estado: EstadoJuego, fila: int, columna: int) -> None:
 
 # estado: EstadoJuego = crear_juego(5,5,5)
 
+# EJERCICIO 7 ------------------------------------------------------------------------------------
+
 def verificar_victoria(estado: EstadoJuego) -> bool:
 
     sumatoria: int = 0
@@ -251,6 +261,8 @@ estado_test = {
         "juego_terminado": False
     }
 
+# EJERCICIO 8 ------------------------------------------------------------------------------------
+
 def reiniciar_juego(estado: EstadoJuego) -> None:
 
     tablero = colocar_minas(estado['filas'], estado['columnas'], estado['minas'])
@@ -268,6 +280,8 @@ def eliminar_espacios (s: str) -> str:
         if i != ' ':
             s_dos= s_dos + i
     return s_dos
+
+# EJERCICIO 9 ------------------------------------------------------------------------------------
 
 def guardar_estado(estado: EstadoJuego, ruta_directorio: str) -> None:
 
@@ -312,6 +326,8 @@ def guardar_estado(estado: EstadoJuego, ruta_directorio: str) -> None:
     return
 
 guardar_estado(estado_test, './dir')
+
+# EJERCICIO 10 ------------------------------------------------------------------------------------
 
 def cargar_estado(estado: EstadoJuego, ruta_directorio: str) -> bool:
     return False
