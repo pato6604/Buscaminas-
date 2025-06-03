@@ -250,9 +250,8 @@ estado_test = {
             [1,1]
         ],
         "tablero_visible": [
+            [BANDERA, "1"],
             [VACIO, VACIO],
-            [VACIO, VACIO],
-            [VACIO, VACIO]
         ],
         "juego_terminado": False
     }
@@ -281,25 +280,31 @@ def eliminar_espacios (s: str) -> str:
 
 # EJERCICIO 9 ------------------------------------------------------------------------------------
 
-def guardar_estado(estado: EstadoJuego, ruta_directorio: str) -> None:
-
-    tablero = estado['tablero']
-    tablero_visible = estado['tablero_visible']
-
-    archivo_tablero = open(ruta_directorio + '/tablero.txt', 'w')
-    # tablero_txt = archivo_tablero.read()
-
-    archivo_tablero_visible = open(ruta_directorio + '/tablero_visible.txt', 'w')
-    # tablero_visible_txt = archivo_tablero_visible.read()
-
-    linea_de_ceros:str = ""
+def generar_linea_de_ceros(tablero: list[list[int]]):
+    
+    """
+        Genera una linea de ceros separados por coma para comparar con la linea a guardar de guardar_estado(estado, ruta_directorio) y omitir la escritura de esa linea.
+    """
+    linea_de_ceros: str = ""
 
     for fila in range(len(tablero)):
         if fila == len(tablero) -1:
             linea_de_ceros = linea_de_ceros + str(0) 
         else: 
             linea_de_ceros = linea_de_ceros + str(0)+","
+    return linea_de_ceros
+    
+def guardar_estado(estado: EstadoJuego, ruta_directorio: str) -> None:
 
+    tablero = estado['tablero']
+    tablero_visible = estado['tablero_visible']
+
+    archivo_tablero = open(os.path.join(ruta_directorio, 'tablero.txt'), 'w')
+    archivo_tablero_visible = open(os.path.join(ruta_directorio, 'tablero_visible.txt'), 'w')
+
+    linea_de_ceros:str = generar_linea_de_ceros(tablero)
+
+    # GENERA EL ARCHIVO TABLERO 
     for fila in range(len(tablero)):
         linea: str = ""
         for i in range(len(tablero[0])):
@@ -313,6 +318,29 @@ def guardar_estado(estado: EstadoJuego, ruta_directorio: str) -> None:
         else:
             archivo_tablero.writelines(linea)
         linea = ""
+        
+    # GENERA EL ARCHIVO TABLERO_VISIBLE
+    for fila in range(len(tablero_visible)):
+        linea_tablero_visible: str = ""
+        for i in range(len(tablero_visible[0])):
+            if i == len(tablero_visible[0])-1:
+                if tablero_visible[fila][i] == BANDERA:
+                    linea_tablero_visible= linea_tablero_visible+"*"
+                elif tablero_visible[fila][i] == VACIO:
+                    linea_tablero_visible= linea_tablero_visible+"?"
+                else:
+                    linea_tablero_visible= linea_tablero_visible+str(tablero_visible[fila][i])
+            else:
+                if tablero_visible[fila][i] == BANDERA:
+                    linea_tablero_visible= linea_tablero_visible+"*"+","
+                elif tablero_visible[fila][i] == VACIO:
+                    linea_tablero_visible= linea_tablero_visible+"?"+","
+                else:
+                    linea_tablero_visible= linea_tablero_visible+str(tablero_visible[fila][i])+","
+        linea_tablero_visible = linea_tablero_visible + "\n"
+        archivo_tablero_visible.writelines(linea_tablero_visible)
+        linea_tablero_visible = ""
+    
     archivo_tablero.close()
     archivo_tablero_visible.close()
 
