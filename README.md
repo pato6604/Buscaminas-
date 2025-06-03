@@ -44,3 +44,7 @@ ej 8:
 
 OBS:
     CALCULAR_NUMEROS AHORA DEVUELVE EL TABLERO, NO CAMBIA LA ESPECIFICACION
+
+comandos para el coverage:
+    python -m coverage run --branch -m unittest tests_personales.py 
+    python -m coverage report -m
