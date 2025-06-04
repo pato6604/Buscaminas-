@@ -8,3 +8,4 @@ __pycache__/
 .coverage
 tablero.txt
 tablero_visible.txt
+./htmlcov

@@ -17,9 +17,9 @@ VACIO = " "  # simbolo vacio inicial
 # Tipo de alias para el estado del juego
 EstadoJuego = dict[str, Any]
 
-# def existe_archivo(ruta_directorio: str, nombre_archivo:str) -> bool:
-#     """Chequea si existe el archivo en la ruta dada"""
-#     return os.path.exists(os.path.join(ruta_directorio, nombre_archivo))
+def existe_archivo(ruta_directorio: str, nombre_archivo:str) -> bool:
+    """Chequea si existe el archivo en la ruta dada"""
+    return os.path.exists(os.path.join(ruta_directorio, nombre_archivo))
 
 # EJERCICIO 1 ------------------------------------------------------------------------------------
 
@@ -264,23 +264,6 @@ def verificar_victoria(estado: EstadoJuego) -> bool:
     else: 
         return False
 
-estado_test = {
-        "filas": 3,
-        "columnas":3,
-        "minas": 2,
-        "tablero": [
-            [-1,1,0],
-            [1,2, 1],
-            [0,1,-1]
-        ],
-        "tablero_visible": [
-            [VACIO, VACIO, VACIO],
-            [VACIO, VACIO,VACIO],
-            [VACIO, VACIO,VACIO],
-        ],
-        "juego_terminado": False
-    }
-
 # EJERCICIO 8 ------------------------------------------------------------------------------------
 
 def reiniciar_juego(estado: EstadoJuego) -> None:
@@ -310,6 +293,7 @@ def generar_linea_de_ceros(tablero: list[list[int]]):
     """
         Genera una linea de ceros separados por coma para comparar con la linea a guardar de guardar_estado(estado, ruta_directorio) y omitir la escritura de esa linea.
     """
+
     linea_de_ceros: str = ""
 
     for fila in range(len(tablero)):
@@ -371,9 +355,141 @@ def guardar_estado(estado: EstadoJuego, ruta_directorio: str) -> None:
 
     return
 
-guardar_estado(estado_test, './dir')
-
 # EJERCICIO 10 ------------------------------------------------------------------------------------
 
+def filas_iguales (texto: list[str], filas: int) -> bool:
+    # requiere no hay fila de 0s en tablero original
+    return len(texto) == filas
+
+def cantidad_comas_correcta (text: list[str], columnas:int) -> bool:
+    cant_comas: int = 0
+    for linea in text:
+        for char in linea:
+            if char == ',':
+                cant_comas += 1
+        if cant_comas != columnas-1:
+            return False
+        cant_comas = 0
+    return True
+
+
+def archivo_a_matriz (texto: list[str]) -> list[list[any]]:
+    """
+    Crea una matriz en base al archivo verificando si los -1 como dos caracteres
+    """
+    matriz: list[list[int]] = []
+    cant_filas:int = len(texto)
+    char_permitidos: list[str] = ['-','0','1','2','3','4','5','6','7','8'] 
+    # agrega filas
+    for fila in range(cant_filas):
+        matriz.append([])
+    
+    indice = 0
+
+    for linea in texto:        
+        for char_index in range(len(linea)):
+            if linea[char_index] in char_permitidos:
+                if linea[char_index] == '-' and linea[char_index+1] == "1":
+                    matriz[indice].append(int(linea[char_index]+linea[char_index+1])) 
+                elif linea[char_index-1] != '-':
+                    matriz[indice].append(int(linea[char_index])) 
+        indice += 1
+
+    return matriz
+
+def tiene_al_menos_una_bomba_y_numeros_correcto (tablero:list[list]) -> bool:
+    cant_bombas : int = 0
+
+    tablero_archivo = []
+
+    # quedaria copiar la matriz
+
+    # for x in range(len(tablero)):
+    #     tablero_archivo.append([])
+    #     for y in range(len(tablero[0])):
+    #         tablero_archivo[x][y] = tablero[x][y]
+
+    for x in range(len(tablero)):
+        for y in range(len(tablero[0])):
+            if tablero[x][y] == -1:
+                cant_bombas += 1
+            else:
+                tablero[x][y] = 0
+
+    tablero_con_numeros = calcular_numeros(tablero)
+
+    def matrices_iguales(m1: list[list[int]], m2: list[list[int]]) -> bool:
+
+        dimension_m1 = len(m1)*len(m1[0])
+        dimension_m2 = len(m2)*len(m2[0])
+
+        if dimension_m1 != dimension_m2:
+            return False
+
+
+        for x in range(len(m1)):
+            for y in range(len(m1[0])):        
+                if m1[x][y] != m2[x][y]:
+                    return False
+        return True
+    
+    if matrices_iguales(tablero_archivo, tablero_con_numeros) and cant_bombas > 1:
+        return True
+    else:
+        return False
+
+# def match_archivo_con_tablero (estado: EstadoJuego, texto: list[str]) -> bool:
+
+#     tablero_del_archivo = calcular_numeros(archivo_a_matriz(texto))
+#     print(archivo_a_matriz(texto))
+#     for fila in range(len(tablero_del_archivo)):
+#         for celda in range(len(tablero_del_archivo[0])):
+#             if tablero_del_archivo[fila][celda] != estado['tablero'][fila][celda]:
+#                 return False
+#     return True
+
 def cargar_estado(estado: EstadoJuego, ruta_directorio: str) -> bool:
-    return False
+
+    if not existe_archivo(ruta_directorio, 'tablero.txt')  or not existe_archivo(ruta_directorio, 'tablero_visible.txt'):
+        return False
+
+    archivo_tablero = open(os.path.join(ruta_directorio, 'tablero.txt'))
+    tablero_read_lines = archivo_tablero.readlines()
+    tablero_read = archivo_tablero.read()
+
+    archivo_tablero_visible = open(os.path.join(ruta_directorio, 'tablero_visible.txt'))
+    tablero_visible_read_lines = archivo_tablero_visible.readlines()
+    tablero_visible_read = archivo_tablero_visible.read()
+
+    if not filas_iguales(tablero_visible_read_lines, estado['filas']) or not filas_iguales(tablero_read_lines, estado['filas']):
+        print('filas no iguales')
+        return False
+
+    if not cantidad_comas_correcta(tablero_visible_read_lines, estado['filas']) or not cantidad_comas_correcta(tablero_read_lines, estado['filas']):
+        print('comas')
+        return False
+
+    if not tiene_al_menos_una_bomba_y_numeros_correcto(archivo_a_matriz(tablero_read_lines)):
+        print('numeros incorrecto')
+        return False
+
+    return True
+
+estado_test = {
+        "filas": 3,
+        "columnas":3,
+        "minas": 2,
+        "tablero": [
+            [-1,1,0],
+            [1,2, 1],
+            [0,1,-1]
+        ],
+        "tablero_visible": [
+            [VACIO, VACIO, VACIO],
+            [VACIO, VACIO,VACIO],
+            [VACIO, VACIO,VACIO],
+        ],
+        "juego_terminado": False
+    }
+
+print(cargar_estado(estado_test, './'))

@@ -5,15 +5,6 @@
 
 - casos de test
 
-ej 1:
-    - cant minas correcta
-    - que sean solo 1s y 0s
-    - cuadrada y no cuadrada
-    - 9x9 celdas y 80 bombas que no se rompa
-    
-ej 2:
-    - casos de test calcular numeros
-
 aux del 2 - verificar que el tablero tenga las dimensiones correctas
 ej 3:
     - estado de tablero_visible tiene todos vacios
@@ -41,9 +32,9 @@ ej 8:
     que el tablero generado sea distinto
     todas las celdas visibles sean vacias
 
-OBS:
-    CALCULAR_NUMEROS AHORA DEVUELVE EL TABLERO, NO CAMBIA LA ESPECIFICACION
-
 comandos para el coverage:
-    python -m coverage run --branch -m unittest tests_personales.py 
-    python -m coverage report -m
+    pip install coverage # instala coverage
+    python -m coverage run --branch -m unittest tests_personales.py # crea el archivo coverage
+    python -m coverage report -m # Imprime el coverage en consola
+
+el 10 requiere 6 casos de test por lo menos, uno por cada if 
