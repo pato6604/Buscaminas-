@@ -1,6 +1,13 @@
 import random
 from typing import Any
 import os
+from queue import Queue as Cola
+
+c = Cola()
+
+
+
+
 
 # Constantes para dibujar
 BOMBA = chr(128163)  # simbolo de una mina
@@ -140,6 +147,9 @@ def marcar_celda(estado: EstadoJuego, fila: int, columna: int) -> None:
 
     tablero_visible: list[list[int]] = estado['tablero_visible']
 
+    if estado['juego_terminado']:
+        return
+
     if estado['tablero_visible'][fila][columna] == VACIO:
         tablero_visible[fila][columna] = BANDERA
         estado['tablero_visible'] = tablero_visible
@@ -178,11 +188,13 @@ def celdas_adyacentes (estado: EstadoJuego, celda:tuple[int,int], lista_ceros: l
         # SI ES POSICION VALIDA Y ES UN NUMERO, DESCUBRILO
         if es_pos_valida(tablero, coords) and (tablero[coords[0]][coords[1]] > 0):
             tablero_visible[coords[0]][coords[1]] = str(tablero[coords[0]][coords[1]])
-    if celda in lista_ceros:
-        lista_ceros.remove(celda)
+        if celda in lista_ceros:
+            lista_ceros.remove(celda)
     return
             
 lista_ceros: list[tuple[int,int]] = []
+cola_Ceros: Cola[Any] = Cola()
+
 
 # REVELA LOS NUMEROS ADYACENTES A LAS BOMBAS Y LOS CAMINOS DE CEROS RECURSIVAMENTE
 def descubir_celdas_ceros (estado: EstadoJuego, celda: tuple[int,int], lista_ceros: list[tuple[int,int]]) -> None :
@@ -227,6 +239,7 @@ def descubrir_celda(estado: EstadoJuego, fila: int, columna: int) -> None:
 
     if celda_invisible > 0:
         estado["tablero_visible"][fila][columna] = str(celda_invisible)
+        
     if celda_invisible == 0:
         descubir_celdas_ceros(estado, (fila, columna), lista_ceros)
     
