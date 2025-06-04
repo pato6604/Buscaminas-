@@ -36,10 +36,10 @@ def colocar_minas(filas:int, columnas: int, minas:int) -> list[list[int]]:
 
     # pone las bombas
     while minas_en_tablero != minas:
-        # agarra los indices de forma aleatoria
+        # agarra los indices de forma aleatoria (una celda)
         fila_random:int = random.randint(0,filas-1) 
         col_random:int = random.randint(0,columnas-1)
-        
+        #agrega la bomba en la celda random
         if tablero[fila_random][col_random] == 0:
             tablero[fila_random][col_random] = -1
             minas_en_tablero += 1
