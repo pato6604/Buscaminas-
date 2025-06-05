@@ -331,7 +331,228 @@ class EjercicioSeisTestCase(unittest.TestCase):
         self.assertEqual(mock_estado['tablero_visible'], tablero_visible_esperado)
         mock_estado['tablero_visible'] = tablero_visible_original
         mock_estado['juego_terminado'] = False
-        
+
+class EjercicioSieteTestCase(unittest.TestCase):
+    def tablero_victorioso (self):
+        estado: EstadoJuego = {
+            'filas': 3,
+            'columnas': 3,
+            'minas': 5,
+            'tablero': [
+                [-1, 0, -1],
+                [0, -1, 0],
+                [-1, 0, -1]
+            ],
+            'tablero_visible': [
+                [VACIO, "4", VACIO],
+                ["4", VACIO, "4"],
+                [VACIO, "4", VACIO]
+            ],
+            'juego_terminado': False
+            }
+        self.assertTrue(verificar_victoria(estado)) #testeo que el juego no esté finalizado ni ganado
+        #testeo que lo demás no se haya modificado
+        self.assertEqual(estado['filas'], 3)
+        self.assertEqual(estado['columnas'], 3)
+        self.assertEqual(estado['minas'],5)
+        self.assertEqual(estado['tablero'], [
+                [-1, 0, -1],
+                [0, -1, 0],
+                [-1, 0, -1]
+            ])
+        self.assertEqual(estado['tablero_visible'],[
+                [VACIO, "4", VACIO],
+                ["4", VACIO, "4"],
+                [VACIO, "4", VACIO]
+            ])
+        self.assertFalse(estado['juego_terminado'])
+
+    def tablero_perdedor(self):
+            estado: EstadoJuego = {
+            'filas': 3,
+            'columnas': 3,
+            'minas': 5,
+            'tablero': [
+                [-1, 0, -1],
+                [0, -1, 0],
+                [-1, 0, -1]
+            ],
+            'tablero_visible': [
+                [VACIO, "4", VACIO],
+                ["4", VACIO, "4"],
+                [VACIO, "4", VACIO]
+            ],
+            'juego_terminado': True
+            }
+            self.assertTrue(verificar_victoria(estado))
+            #testeo que lo demás no se haya modificado
+            self.assertEqual(estado['filas'], 3)
+            self.assertEqual(estado['columnas'], 3)
+            self.assertEqual(estado['minas'],5)
+            self.assertEqual(estado['tablero'], [
+                    [-1, 0, -1],
+                    [0, -1, 0],
+                    [-1, 0, -1]
+                ])
+            self.assertEqual(estado['tablero_visible'],[
+                    [VACIO, "4", VACIO],
+                    ["4", VACIO, "4"],
+                    [VACIO, "4", VACIO]
+                ])
+            self.assertFalse(estado['juego_terminado'])
+
+class EjercicioCuatroTestCase(unittest.TestCase):
+    def estado_tablero_3x3(self):
+        estado: EstadoJuego = {
+            'filas': 3,
+            'columnas': 3,
+            'minas': 5,
+            'tablero': [
+                [-1, 0, -1],
+                [0, -1, 0],
+                [-1, 0, -1]
+            ],
+            'tablero_visible': [
+                [VACIO, "4", VACIO],
+                ["4", VACIO, "4"],
+                [VACIO, "4", VACIO]
+            ],
+            'juego_terminado': False
+            }
+        self.assertEqual(obtener_estado_tablero_visible(estado),[
+                [VACIO, "4", VACIO],
+                ["4", VACIO, "4"],
+                [VACIO, "4", VACIO]
+            ])
+        #veo que nada se haya modificado
+        self.assertEqual(estado['filas'], 3)
+        self.assertEqual(estado['columnas'], 3)
+        self.assertEqual(estado['minas'],5)
+        self.assertEqual(estado['tablero'], [
+                [-1, 0, -1],
+                [0, -1, 0],
+                [-1, 0, -1]
+            ])
+        self.assertEqual(estado['tablero_visible'],[
+                [VACIO, "4", VACIO],
+                ["4", VACIO, "4"],
+                [VACIO, "4", VACIO]
+            ])
+        self.assertFalse(estado['juego_terminado'])
+    #-------------------------------------------------------
+    def estado_tablero_solo_minas(self):
+        estado: EstadoJuego = {
+            'filas': 3,
+            'columnas': 3,
+            'minas': 9,
+            'tablero': [
+                [-1, -1, -1],
+                [-1, -1, -1],
+                [-1, -1, -1]
+            ],
+            'tablero_visible': [
+                ["4", VACIO, VACIO],
+                [VACIO, "4", VACIO],
+                [VACIO, VACIO, "4"]
+            ],
+            'juego_terminado': False
+            }
+        self.assertEqual(obtener_estado_tablero_visible(estado),[
+                ["4", VACIO, VACIO],
+                [VACIO, "4", VACIO],
+                [VACIO, VACIO, "4"]
+            ])
+        #veo que nada se haya modificado
+        self.assertEqual(estado['filas'], 3)
+        self.assertEqual(estado['columnas'], 3)
+        self.assertEqual(estado['minas'],9)
+        self.assertEqual(estado['tablero'], [
+                [-1, -1, -1],
+                [-1, -1, -1],
+                [-1, -1, -1]
+            ])
+        self.assertEqual(estado['tablero_visible'],[
+                ["4", VACIO, VACIO],
+                [VACIO, "4", VACIO],
+                [VACIO, VACIO, "4"]
+            ])
+        self.assertFalse(estado['juego_terminado'])
+    #--------------------------------------------------------
+    def estado_tablero_vacio(self):
+        estado: EstadoJuego = {
+            'filas': 3,
+            'columnas': 3,
+            'minas': 0,
+            'tablero': [
+                [0, 0, 0],
+                [0, 0, 0],
+                [0, 0, 0]
+            ],
+            'tablero_visible': [
+                [VACIO, VACIO, VACIO],
+                [VACIO, VACIO, VACIO],
+                [VACIO, VACIO, VACIO]
+            ],
+            'juego_terminado': False
+            }
+        self.assertEqual(obtener_estado_tablero_visible(estado),[
+                [VACIO, VACIO, VACIO],
+                [VACIO, VACIO, VACIO],
+                [VACIO, VACIO, VACIO]
+            ])
+        #veo que nada se haya modificado
+        self.assertEqual(estado['filas'], 3)
+        self.assertEqual(estado['columnas'], 3)
+        self.assertEqual(estado['minas'],0)
+        self.assertEqual(estado['tablero'], [
+                [0, 0, 0],
+                [0, 0, 0],
+                [0, 0, 0]
+            ])
+        self.assertEqual(estado['tablero_visible'],[
+                [VACIO, VACIO, VACIO],
+                [VACIO, VACIO, VACIO],
+                [VACIO, VACIO, VACIO]
+            ])
+        self.assertFalse(estado['juego_terminado'])
+    #--------------------------------------------------------
+    def estado_tablero_malformado(self):
+        estado: EstadoJuego = {
+            'filas': 3,
+            'columnas': 3,
+            'minas': 5,
+            'tablero': [
+                [-1,  0, -1],
+                [ 0, -1,  0],
+                [-1,  0, -1]
+                ],
+            'tablero_visible': [
+                [VACIO, "4", VACIO], 
+                ["4", VACIO], # FILA MÁS CORTA!!
+                [VACIO, "4", VACIO]],
+            'juego_terminado': False     
+            }
+        self.assertEqual(obtener_estado_tablero_visible(estado),[
+                [VACIO, "4", VACIO],
+                ["4", VACIO],
+                [VACIO, "4", VACIO]
+            ])
+        #veo que nada se haya modificado
+        self.assertEqual(estado['filas'], 3)
+        self.assertEqual(estado['columnas'], 3)
+        self.assertEqual(estado['minas'], 5)
+        self.assertEqual(estado['tablero'], [
+                [-1, 0, -1],
+                [0, -1, 0],
+                [-1, 0, -1]
+            ])
+        self.assertEqual(estado['tablero_visible'],[
+                [VACIO, "4", VACIO],
+                ["4", VACIO],
+                [VACIO, "4", VACIO]
+            ])
+        self.assertFalse(estado['juego_terminado']) #este test debe dar falso
+
 class EjercicioNueveTestCase(unittest.TestCase):
 
     def test_tableros_guardados_correctamente (self):
