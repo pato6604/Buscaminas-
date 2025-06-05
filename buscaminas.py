@@ -476,21 +476,28 @@ def cargar_estado(estado: EstadoJuego, ruta_directorio: str) -> bool:
 
     archivo_tablero = open(os.path.join(ruta_directorio, 'tablero.txt'))
     tablero_read_lines = archivo_tablero.readlines()
-    tablero_read = archivo_tablero.read()
 
     archivo_tablero_visible = open(os.path.join(ruta_directorio, 'tablero_visible.txt'))
     tablero_visible_read_lines = archivo_tablero_visible.readlines()
-    tablero_visible_read = archivo_tablero_visible.read()
 
     tablero_txt_a_matriz: list[list[int]] = tablero_a_matriz(tablero_read_lines)
 
     if not filas_iguales(tablero_visible_read_lines, estado['filas']) or not filas_iguales(tablero_read_lines, estado['filas']):
+        print('filas no iguales')
+        archivo_tablero.close()
+        archivo_tablero_visible.close()
         return False
 
     if not cantidad_comas_correcta(tablero_visible_read_lines, estado['filas']) or not cantidad_comas_correcta(tablero_read_lines, estado['filas']):
+        print('cantidad_comas_incorrecta')
+        archivo_tablero.close()
+        archivo_tablero_visible.close()
         return False
 
     if not tiene_al_menos_una_bomba_y_numeros_correcto(tablero_txt_a_matriz):
+        print('tiene bombas y numeros correctos es falso')
+        archivo_tablero.close()
+        archivo_tablero_visible.close()
         return False
 
     cant_bombas_tablero:int = 0
@@ -506,5 +513,8 @@ def cargar_estado(estado: EstadoJuego, ruta_directorio: str) -> bool:
     estado['juego_terminado'] = False
     estado['tablero'] = tablero_txt_a_matriz
     estado['tablero_visible'] = tablero_visible_a_matriz(tablero_visible_read_lines)
+
+    archivo_tablero.close()
+    archivo_tablero_visible.close()
 
     return True

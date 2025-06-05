@@ -22,6 +22,12 @@ mock_estado: EstadoJuego = {
     'juego_terminado': False
     }
 
+tablero_original =  [
+        [-1, -1, -1],
+        [2, 5, -1],
+        [0, 2, -1]
+    ]
+
 tablero_visible_original: list[list[str]] = [
     [VACIO, VACIO, VACIO], 
     ["2", "5", VACIO],
@@ -220,6 +226,7 @@ class EjercicioCincoTestCase(unittest.TestCase):
 				'tablero_visible': [[VACIO, VACIO, VACIO],[VACIO, VACIO, VACIO],[VACIO, VACIO, VACIO]],
 				'juego_terminado': False
 			}
+            
 	    
         marcar_celda(estado, 1,1 ) #marcar_celda(estado, fila, columna)
         self.assertEqual(estado['tablero_visible'], [[VACIO, VACIO, VACIO],[VACIO, BANDERA, VACIO],[VACIO, VACIO, VACIO]])
@@ -227,7 +234,7 @@ class EjercicioCincoTestCase(unittest.TestCase):
         self.assertEqual(estado['filas'], 3)
         self.assertEqual(estado['columnas'], 3)
         self.assertEqual(estado['minas'], 5)
-        self.assertEqual(estado['tablero']     )#falta tablero backend
+        self.assertEqual(estado['tablero'], [[-1,0-1], [0,-1,0],[-1,0-1]])
         self.assertFalse(estado['juego_terminado']) #debería dar falso ya que el juego no terminó, puse una bandera en un (-1) me faltan más bombas
         self.assertEqual(cant_minas_en_tablero(estado['tablero']), 5)
 
@@ -330,9 +337,9 @@ class EjercicioNueveTestCase(unittest.TestCase):
     def test_tableros_guardados_correctamente (self):
 
         mock_estado['tablero_visible'] = [
-        [VACIO, VACIO, VACIO], 
-        ["2", "5", VACIO],
-        [VACIO, BANDERA, VACIO]
+            [VACIO, VACIO, VACIO], 
+            ["2", "5", VACIO],
+            [VACIO, BANDERA, VACIO]
         ]
 
         guardar_estado(mock_estado, './')
@@ -400,6 +407,73 @@ class EjercicioNueveTestCase(unittest.TestCase):
 
         tablero_visible_archivo.close()
         tablero_archivo.close()
+
+class EjercicioDiezTestCase(unittest.TestCase):
+
+    def test_no_existen_archivos (self):
+        res: bool = cargar_estado(mock_estado, './directorio_vacio')
+        self.assertFalse(res)
+
+    # Casos donde existen los archivos:    
+    def test_filas_no_iguales(self):
+        # escribir archivos incorrecto
+        mock_estado['tablero'] = [
+            [1,1,1],
+            [1,1,1],
+            [1,1,1],
+            [1,1,1],
+        ]
+        
+        guardar_estado(mock_estado, './')
+        mock_estado['tablero'] = [
+            [1,1,1],
+            [1,1,1],
+            [1,1,1],
+        ]
+        res = cargar_estado(mock_estado, './')
+        self.assertFalse(res)
+        mock_estado['tablero'] = tablero_original
+
+    def test_misma_cant_comas(self):
+        # escribir archivos incorrecto
+        mock_estado['tablero'] = [
+            [1,1,1,1],
+            [1,1,1,1],
+            [1,1,1,1],
+        ]
+        guardar_estado(mock_estado, './')
+        mock_estado['tablero'] = [
+            [1,1,1],
+            [1,1,1],
+            [1,1,1],
+        ]
+        res = cargar_estado(mock_estado, './')
+        self.assertFalse(res)
+        mock_estado['tablero'] = tablero_original
+        
+    def test_tablero_numeros_correctos(self):
+        # escribir archivos incorrecto
+        mock_estado['tablero'] = [
+            [-1, -1, -1],
+            [2, 5, -1],
+            [0, 3, -1]
+        ]
+        guardar_estado(mock_estado, './')
+        [
+            [-1, -1, -1],
+            [2, 5, -1],
+            [0, 2, -1]
+        ]
+        res = cargar_estado(mock_estado, './')
+        self.assertFalse(res)
+        mock_estado['tablero'] = tablero_original
+        
+    def test_ambos_archivos_correctos(self):
+        # escribir archivos incorrecto
+        guardar_estado(mock_estado, './')
+        res = cargar_estado(mock_estado, './')
+        self.assertTrue(res)
+
 
 if __name__ == '__main__':  # pragma: no cover
         unittest.main() # pragma: no cover

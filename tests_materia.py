@@ -192,8 +192,6 @@ class verificar_victoriaTest(unittest.TestCase):
             ["1", "1"]
         ])
         self.assertFalse(estado['juego_terminado'])
-        
-
 
 class obtener_estado_tableroTest(unittest.TestCase):
     def test_ejemplo(self):
