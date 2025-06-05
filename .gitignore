@@ -9,3 +9,4 @@ __pycache__/
 tablero.txt
 tablero_visible.txt
 ./htmlcov
+coverage.json
