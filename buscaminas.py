@@ -95,11 +95,9 @@ def calcular_numeros(tablero: list[list[int]]) -> list[list[int]]:
                 cant_bombas += 1
         
         return cant_bombas
-        
+     #reemplaza en cada celda el numero de bombas adyacentes
     for fila in range(len(tablero)):
-        # 0,2
         for col in range(len(tablero)):
-            # 0,2
             if tablero[fila][col] != -1:
                 tablero[fila][col] = cant_bombas(tablero, (fila, col))
 
@@ -115,7 +113,7 @@ def crear_tablero_visible (filas:int, columnas: int) -> list[list[str]]:
             tablero_visible[fila].append(VACIO)
 
     return tablero_visible
-                
+
 # EJERCICIO 3 ------------------------------------------------------------------------------------                
                 
 def crear_juego(filas:int, columnas:int, minas:int) -> EstadoJuego:
@@ -160,8 +158,7 @@ def marcar_celda(estado: EstadoJuego, fila: int, columna: int) -> None:
 
 # EJERCICIO 6 ---------------------------------------------------------------------------------
     
-# REVELA LA CELDA SI ES NUMERO Y SI ES CERO AGREGA LA COORDENADA A UNA LISTA DE PARAMETRO PARA QUE RECORRA ESAS COORDENADAS RECURSIVAMENTE
-# NO REVELA LOS CEROS!!
+    # REVELA LA CELDA SI ES NUMERO Y SI ES CERO AGREGA LA COORDENADA A UNA LISTA DE PARAMETRO PARA QUE RECORRA ESAS COORDENADAS RECURSIVAMENTE
 def celdas_adyacentes (estado: EstadoJuego, celda:tuple[int,int], lista_ceros: list[tuple[int,int]]) -> None:
     # requiere celda y lista de ceros sean coordenadas de tipo indice
     tablero = estado['tablero']
@@ -182,7 +179,7 @@ def celdas_adyacentes (estado: EstadoJuego, celda:tuple[int,int], lista_ceros: l
     
     # POR CADA CELDA ADYACENTE A LA CELDA SELECCIONADA...
     for coords in list_posiciones:
-        # if es_pos_valida(tablero, coords) and (tablero[coords[0]][coords[1]] == 0):
+        # SI ES POSICION VALIDA, ES 0 Y NO ESTA REVELADA: SE GUARDA EN UNA LISTA
         if (es_pos_valida(tablero, coords) and (tablero[coords[0]][coords[1]] == 0)) and tablero_visible[coords[0]][coords[1]] != '0':
             lista_ceros.append(coords)
         # SI ES POSICION VALIDA Y ES UN NUMERO, DESCUBRILO
