@@ -223,6 +223,8 @@ def descubrir_celda(estado: EstadoJuego, fila: int, columna: int) -> None:
 
     celda_invisible = tablero[fila][columna]
     
+    if estado['juego_terminado'] == True:
+        return
     
     if celda_invisible == -1:
         estado["tablero_visible"][fila][columna] = BOMBA
