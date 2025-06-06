@@ -278,13 +278,6 @@ def reiniciar_juego(estado: EstadoJuego) -> None:
     estado['tablero_visible'] = crear_tablero_visible(estado['filas'], estado['columnas'])
     return
 
-def eliminar_espacios (s: str) -> str:
-    s_dos = ""
-    for i in s:
-        if i != ' ':
-            s_dos= s_dos + i
-    return s_dos
-
 # EJERCICIO 9 ------------------------------------------------------------------------------------
 
 def generar_linea_de_ceros(tablero: list[list[int]]):
@@ -379,14 +372,30 @@ def cantidad_comas_correcta (text: list[str], columnas:int) -> bool:
         cant_comas = 0
     return True
 
+mock_estado: EstadoJuego = {
+    'filas': 3, 
+    'columnas': 3,
+    'minas': 5, 
+    'tablero': [
+        [-1, -1, -1],
+        [2, 5, -1],
+        [0, 2, -1]
+        ],
+    'tablero_visible': [
+        [VACIO, VACIO, VACIO], 
+        ["2", "5", VACIO],
+        [VACIO, BANDERA, VACIO]
+        ],
+    'juego_terminado': False
+    }
+
 def tablero_visible_a_matriz (texto: list[str]) -> list[list[str]]:
     """
     Crea una matriz en base al archivo tablero_visible.txt
     """
-    
     matriz: list[list[int]] = []
     cant_filas:int = len(texto)
-    char_permitidos: list[str] = ['?','0','1','2','3','4','5','6','7','8', "?", "*"] 
+    char_permitidos: list[str] = ['?','0','1','2','3','4','5','6','7','8', "*"] 
     indice = 0
     
     # agrega filas
@@ -397,8 +406,8 @@ def tablero_visible_a_matriz (texto: list[str]) -> list[list[str]]:
         for char in linea:
             if char in char_permitidos:   
                 if char == "*":
-                    matriz[indice].append(BOMBA)
-                if char == '?':
+                    matriz[indice].append(BANDERA)
+                elif char == '?':
                     matriz[indice].append(VACIO)
                 else:
                     matriz[indice].append(char)
@@ -432,6 +441,18 @@ def tablero_a_matriz (texto: list[str]) -> list[list[int]]:
         indice += 1
     return matriz
 
+def matrices_iguales(m1: list[list[int]], m2: list[list[int]]) -> bool:
+    dimension_m1 = len(m1)*len(m1[0])
+    dimension_m2 = len(m2)*len(m2[0])
+
+    if dimension_m1 != dimension_m2:
+           return False
+    for x in range(len(m1)):
+        for y in range(len(m1[0])):        
+            if m1[x][y] != m2[x][y]:
+                return False
+    return True
+
 def tiene_al_menos_una_bomba_y_numeros_correcto (tablero:list[list]) -> bool:
     cant_bombas : int = 0
 
@@ -452,18 +473,6 @@ def tiene_al_menos_una_bomba_y_numeros_correcto (tablero:list[list]) -> bool:
 
     tablero_con_numeros = calcular_numeros(tablero)
 
-    def matrices_iguales(m1: list[list[int]], m2: list[list[int]]) -> bool:
-        dimension_m1 = len(m1)*len(m1[0])
-        dimension_m2 = len(m2)*len(m2[0])
-
-        if dimension_m1 != dimension_m2:
-            return False
-
-        for x in range(len(m1)):
-            for y in range(len(m1[0])):        
-                if m1[x][y] != m2[x][y]:
-                    return False
-        return True
     if matrices_iguales(tablero_archivo, tablero_con_numeros) and cant_bombas > 1:
         return True
     else:
@@ -483,19 +492,16 @@ def cargar_estado(estado: EstadoJuego, ruta_directorio: str) -> bool:
     tablero_txt_a_matriz: list[list[int]] = tablero_a_matriz(tablero_read_lines)
 
     if not filas_iguales(tablero_visible_read_lines, estado['filas']) or not filas_iguales(tablero_read_lines, estado['filas']):
-        print('filas no iguales')
         archivo_tablero.close()
         archivo_tablero_visible.close()
         return False
 
     if not cantidad_comas_correcta(tablero_visible_read_lines, estado['filas']) or not cantidad_comas_correcta(tablero_read_lines, estado['filas']):
-        print('cantidad_comas_incorrecta')
         archivo_tablero.close()
         archivo_tablero_visible.close()
         return False
 
     if not tiene_al_menos_una_bomba_y_numeros_correcto(tablero_txt_a_matriz):
-        print('tiene bombas y numeros correctos es falso')
         archivo_tablero.close()
         archivo_tablero_visible.close()
         return False
