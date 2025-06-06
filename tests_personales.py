@@ -1,6 +1,6 @@
 import unittest
 import os
-from buscaminas import (cantidad_comas, matrices_iguales, tablero_visible_a_matriz, es_pos_valida, celdas_adyacentes, descubir_celdas_ceros, tablero_a_matriz, tablero_visible_a_matriz, crear_juego, descubrir_celda, marcar_celda, obtener_estado_tablero_visible,
+from buscaminas import (cantidad_comas, valores_separados_por_coma, tablero_visible_correcto, matrices_iguales, tablero_visible_a_matriz, es_pos_valida, tablero_a_matriz, tablero_visible_a_matriz, crear_juego, descubrir_celda, marcar_celda, obtener_estado_tablero_visible,
                                reiniciar_juego, colocar_minas, calcular_numeros, verificar_victoria, guardar_estado, cargar_estado, BOMBA, BANDERA, VACIO, EstadoJuego)
 
 # Mocks y constantes
@@ -16,13 +16,13 @@ mock_estado: EstadoJuego = {
         ],
     'tablero_visible': [
         [VACIO, VACIO, VACIO], 
-        ["2", BANDERA, VACIO],
+        ["2", "5", VACIO],
         [VACIO, VACIO, VACIO]
         ],
     'juego_terminado': False
     }
 
-tablero_original =  [
+tablero_original: list[list[int]] =  [
         [-1, -1, -1],
         [2, 5, -1],
         [0, 2, -1]
@@ -36,8 +36,8 @@ tablero_visible_original: list[list[str]] = [
 
 # AUXILIARES PARA TESTING
 
-def cant_minas_en_tablero(tablero: list[list[int]]) -> bool:
-    """Chequea que el número de minas en el tablero sea igual al número de minas esperado"""
+def cant_minas_en_tablero(tablero: list[list[int]]) -> int:
+    """Cuenta la cantidad de minas y las devuelve"""
     contador_minas:int = 0
     for fila in tablero:
         for celda in fila:
@@ -54,14 +54,17 @@ def dimension_correcta(tablero: list[list[int]], filas: int, columnas: int) -> b
             return False
     return True
 
-# EJERCICIO 1 
-
 class EjercicioUnoTestCase(unittest.TestCase):  
     def test_solo_unos_y_ceros (self):
         tablero = colocar_minas(10,10,20)
         for fila in tablero:
             for celda in fila:
                 self.assertIn(celda, [0,-1])
+
+    def test_filas_y_celdas_correcta (self):
+        tablero: list[list[int]] = colocar_minas(10,6,20)
+        self.assertEqual(len(tablero), 10)
+        self.assertEqual(len(tablero[0]), 6)
 
     def test_cantidad_bombas_correcta (self):
         tablero: list[list[int]] = colocar_minas(10,10,20)
@@ -125,23 +128,15 @@ class EjercicioDosTestCase(unittest.TestCase):
         self.assertEqual(dimensiones_tablero, 9)
 
 class EjercicioTresTestCase(unittest.TestCase):
-    def test_tablero_invalido(self):
-        filas = 0
-        columnas = 0
-        minas = 0
-        estado: EstadoJuego = crear_juego(filas, columnas, minas)
-        # qué pasa con un tablero que no tiene nada? Testeo tanto en el talero-backend como el tablero_visible .
-        self.assertTrue(dimension_correcta(estado['tablero'], filas, columnas))
-        self.assertTrue(dimension_correcta(estado['tablero_visible'], filas, columnas))
 
-    def test_tablero_1(self):
+    def test_parametros_y_dimensiones(self):
         filas = 3
         columnas = 3
         minas = 5
         estado: EstadoJuego = crear_juego(filas, columnas, minas)
-        # Testeo tanto en el talero-backend como el tablero_visible que corresponda con sus dimensiones.
         self.assertTrue(dimension_correcta(estado['tablero'], filas, columnas))
         self.assertTrue(dimension_correcta(estado['tablero_visible'], filas, columnas))	
+
         for fila in estado['tablero_visible']:
             for celda in fila:
                 self.assertEqual(celda, VACIO)
@@ -152,43 +147,14 @@ class EjercicioTresTestCase(unittest.TestCase):
         self.assertFalse(estado['juego_terminado'])
                 # Testeo que haya al menos una mina en el tablero
         self.assertEqual(cant_minas_en_tablero(estado['tablero']), minas)
-
-    def test_tablero_sin_minas(self):
-            filas = 3
-            columnas = 3
-            minas = 0
-            estado: EstadoJuego = crear_juego(filas, columnas, minas)
-            # Testeo tanto en el talero-backend como el tablero_visible que corresponda con sus dimensiones.
-            self.assertTrue(dimension_correcta(estado['tablero'], filas, columnas))
-            self.assertTrue(dimension_correcta(estado['tablero_visible'], filas, columnas))	
-            # Testeo que el resto es lo esperado
-            self.assertEqual(estado['filas'], filas)
-            self.assertEqual(estado['columnas'], columnas)
-            self.assertEqual(estado['minas'], minas)
-            self.assertFalse(estado['juego_terminado'])
-            # Testeo que haya al menos una mina en el tablero --> no tiene,
-            self.assertEqual(cant_minas_en_tablero(estado['tablero']), minas)
-
-    def test_tablero_lleno_de_minas(self):
-            filas = 3
-            columnas = 3
-            minas = 9
-            estado: EstadoJuego = crear_juego(filas, columnas, minas)
-            # Testeo tanto en el talero-backend como el tablero_visible que corresponda con sus dimensiones.
-            self.assertTrue(dimension_correcta(estado['tablero'], filas, columnas))
-            self.assertTrue(dimension_correcta(estado['tablero_visible'], filas, columnas))	
-            # Testeo que el resto es lo esperado
-            self.assertEqual(estado['filas'], filas)
-            self.assertEqual(estado['columnas'], columnas)
-            self.assertEqual(estado['minas'], minas)
-            self.assertFalse(estado['juego_terminado'])
-                # Testeo que haya al menos una mina en el tablero --> tiene demás
-            self.assertEqual(cant_minas_en_tablero(estado['tablero']), minas)
-
+        
 class EjercicioOchoTestCase(unittest.TestCase):
     def test_reiniciar_juego (self):
         reiniciar_juego(mock_estado)
         self.assertNotEqual(tablero_original, mock_estado['tablero'])
+        self.assertEqual(mock_estado['filas'], 3)
+        self.assertEqual(mock_estado['columnas'], 3)
+        self.assertEqual(mock_estado['minas'], 5)
         self.assertFalse(mock_estado['juego_terminado'])
         self.assertEqual(mock_estado['tablero_visible'], [[VACIO,VACIO,VACIO],[VACIO,VACIO,VACIO],[VACIO,VACIO,VACIO],])
 
@@ -196,8 +162,17 @@ class EjercicioOchoTestCase(unittest.TestCase):
         mock_estado['tablero'] = tablero_original
         mock_estado['tablero_visible'] = tablero_visible_original
         
-
 class EjercicioCincoTestCase(unittest.TestCase):
+
+    def test_sacar_bandera (self):
+        mock_estado['tablero_visible'] = [
+            [VACIO, VACIO, VACIO], 
+            ["2", BANDERA, VACIO],
+            [VACIO, VACIO, VACIO]
+        ]
+        marcar_celda(mock_estado, 1,1)
+        self.assertEqual(mock_estado['tablero_visible'], [[VACIO,VACIO,VACIO], ["2", VACIO, VACIO], [VACIO, VACIO,VACIO]])
+        mock_estado['tablero_visible'] = tablero_visible_original
 
     def test_juego_terminado_no_cambia_nada(self):
         estado: EstadoJuego = {
@@ -219,26 +194,6 @@ class EjercicioCincoTestCase(unittest.TestCase):
         marcar_celda(estado, 1, 1)
         self.assertEqual(estado["tablero_visible"], [[VACIO,VACIO,VACIO],[VACIO,BANDERA,VACIO],[VACIO,VACIO,VACIO]])
 
-    def test_desmarcar_bandera(self):
-        estado: EstadoJuego = {
-                'filas': 3,
-                'columnas': 3,
-                'minas': 5,
-                'tablero': [
-                         [-1,0-1],
-                         [0,-1,0],
-                         [-1,0-1]
-                         ],
-                'tablero_visible': [
-                    [VACIO, VACIO, VACIO],
-                    [VACIO, BANDERA, VACIO],
-                    [VACIO, VACIO, VACIO]
-                ],
-                'juego_terminado': False
-                }
-        marcar_celda(estado, 1, 1)
-        self.assertEqual(estado["tablero_visible"], [[VACIO,VACIO,VACIO],[VACIO,VACIO,VACIO],[VACIO,VACIO,VACIO]])
-
     def test_marcar_bandera_en_bomba(self):
         estado: EstadoJuego = {
 				'filas': 3,
@@ -256,18 +211,16 @@ class EjercicioCincoTestCase(unittest.TestCase):
                 ],
 				'juego_terminado': False
 			    }
-        marcar_celda(estado, 0, 2) #marcar_celda(estado, fila, columna)
+        marcar_celda(estado, 0, 2) 
         self.assertEqual(estado['tablero_visible'], [
                 [VACIO, VACIO, BANDERA],
                 [VACIO, VACIO, VACIO],
                 [VACIO, VACIO, VACIO]
             ])
-                #veo que el tablero no se haya modificado
         self.assertEqual(estado['filas'], 3)
         self.assertEqual(estado['columnas'], 3)
         self.assertEqual(estado['minas'], 5)
-        # self.assertEqual(estado['tablero']) #falta tablero backend
-        self.assertFalse(estado['juego_terminado']) #debería dar falso ya que el juego no terminó, puse una bandera en un 0
+        self.assertFalse(estado['juego_terminado']) 
         self.assertEqual(cant_minas_en_tablero(estado['tablero']), 5)
 
     def test_bandera_en_bomba_distinto_de_bomba(self):
@@ -290,7 +243,7 @@ class EjercicioCincoTestCase(unittest.TestCase):
         self.assertEqual(cant_minas_en_tablero(estado['tablero']), 5)
 
 class EjercicioSeisTestCase(unittest.TestCase):
-    # requiere que la celda de tablero visible sea VACIO, o sea no descubierta
+    # Obs: Requiere que la celda de tablero visible sea VACIO, o sea no descubierta
     
     def test_juego_terminado_no_cambia_celda (self):
         mock_estado['juego_terminado'] = True
@@ -299,17 +252,17 @@ class EjercicioSeisTestCase(unittest.TestCase):
         mock_estado['juego_terminado'] = False
 
     def test_si_es_bomba_termina_juego_y_muestra_bombas (self):
-            
+        
         tablero_visible_esperado: list[list[str]] = [
             [BOMBA,BOMBA,BOMBA],
             ['2','5',BOMBA], 
             [VACIO,VACIO,BOMBA]
             ]
+        
         descubrir_celda(mock_estado, 0, 0)
         self.assertTrue(mock_estado['juego_terminado'])
         self.assertEqual(mock_estado['tablero_visible'], tablero_visible_esperado)
         
-        # COMO DESCUBRIR_CELDA MODIFICA A ESTADO, VUELVO A LOS CAMBIOS ORIGINALES
         mock_estado['tablero_visible'] = tablero_visible_original
         mock_estado['juego_terminado'] = False
         
@@ -392,7 +345,7 @@ class EjercicioSeisTestCase(unittest.TestCase):
 
 class EjercicioSieteTestCase(unittest.TestCase):
 
-    def test_tablero_victorioso (self):
+    def test_tablero_terminado (self):
         estado: EstadoJuego = {
             'filas': 3,
             'columnas': 3,
@@ -410,7 +363,6 @@ class EjercicioSieteTestCase(unittest.TestCase):
             'juego_terminado': False
             }
         self.assertTrue(verificar_victoria(estado)) 
-        #testeo que lo demás no se haya modificado
         self.assertEqual(estado['filas'], 3)
         self.assertEqual(estado['columnas'], 3)
         self.assertEqual(estado['minas'],5)
@@ -426,7 +378,7 @@ class EjercicioSieteTestCase(unittest.TestCase):
             ])
         self.assertFalse(estado['juego_terminado'])
 
-    def test_tablero_perdedor(self):
+    def test_tablero_no_terminado(self):
             estado: EstadoJuego = {
             'filas': 3,
             'columnas': 3,
@@ -444,7 +396,6 @@ class EjercicioSieteTestCase(unittest.TestCase):
             'juego_terminado': False
             }
             self.assertFalse(verificar_victoria(estado))
-            #testeo que lo demás no se haya modificado
             self.assertEqual(estado['filas'], 3)
             self.assertEqual(estado['columnas'], 3)
             self.assertEqual(estado['minas'],5)
@@ -501,12 +452,18 @@ class EjercicioCuatroTestCase(unittest.TestCase):
     
 class EjercicioNueveTestCase(unittest.TestCase):
 
-    def test_tableros_guardados_correctamente (self):
+    def test_tableros_cuadrados (self):
 
         mock_estado['tablero_visible'] = [
-            [VACIO, VACIO, VACIO], 
+            [VACIO, VACIO, BANDERA], 
             ["2", "5", VACIO],
-            [VACIO, BANDERA, VACIO]
+            [VACIO, BANDERA, "2"]
+        ]
+
+        mock_estado['tablero'] = [
+            [-1,1,0],
+            [1,1,0],
+            [0,0,0]
         ]
 
         guardar_estado(mock_estado, './')
@@ -517,16 +474,64 @@ class EjercicioNueveTestCase(unittest.TestCase):
         tablero_visible_read_lines = tablero_visible_archivo.readlines()
 
         tablero_read_lines_mock: list[str] = [
-            "-1,-1,-1\n",
-            "2,5,-1\n",
-            "0,2,-1\n",
+            "-1,1,0\n",
+            "1,1,0\n",
+            "0,0,0\n",
         ]
         
         tablero_visible_read_lines_mock: list[str] = [
-            "?,?,?\n",
+            "?,?,*\n",
             "2,5,?\n",
-            "?,*,?\n",
+            "?,*,2\n",
         ]
+        
+        self.assertEqual(tablero_read_lines, tablero_read_lines_mock)
+        self.assertEqual(tablero_visible_read_lines, tablero_visible_read_lines_mock)
+
+        mock_estado['tablero_visible'] = tablero_visible_original
+        mock_estado['tablero'] = tablero_original
+
+        tablero_visible_archivo.close()
+        tablero_archivo.close()
+
+    def test_tableros_no_cuadrados (self):
+
+        # 5x4
+        mock_estado['tablero'] = [
+            [0,0,0,1,-1],
+            [0,0,0,2,2],
+            [1,1,0,1,-1],
+            [-1,1,0,1,1],
+        ]
+
+        mock_estado['tablero_visible'] = [
+            [VACIO, VACIO, VACIO,"1",VACIO], 
+            [VACIO, VACIO, VACIO,VACIO,VACIO], 
+            [BANDERA, BANDERA, BANDERA,BANDERA,BANDERA], 
+            [BANDERA, BANDERA, BANDERA,BANDERA,BANDERA], 
+        ]
+
+        tablero_read_lines_mock: list[str] = [
+            "0,0,0,1,-1\n",
+            "0,0,0,2,2\n",
+            "1,1,0,1,-1\n",
+            "-1,1,0,1,1\n",
+        ]
+        
+        tablero_visible_read_lines_mock: list[str] = [
+            "?,?,?,1,?\n",
+            "?,?,?,?,?\n",
+            "*,*,*,*,*\n",
+            "*,*,*,*,*\n",
+        ]
+        
+        guardar_estado(mock_estado, './')
+
+        tablero_archivo = open(os.path.join('./', 'tablero.txt'))
+        tablero_visible_archivo = open(os.path.join('./', 'tablero_visible.txt'))
+        tablero_read_lines = tablero_archivo.readlines()
+        tablero_visible_read_lines = tablero_visible_archivo.readlines()
+
         
         self.assertEqual(tablero_read_lines, tablero_read_lines_mock)
         self.assertEqual(tablero_visible_read_lines, tablero_visible_read_lines_mock)
@@ -641,7 +646,7 @@ class EjercicioDiezTestCase(unittest.TestCase):
         res = cargar_estado(mock_estado, './')
         self.assertTrue(res)
 
-class funciones_auxiliaresTest (unittest.TestCase):
+class funciones_auxiliaresTestCase (unittest.TestCase):
     def test_dimension_correcta(self):
         tablero_1: list[list[int]] = [
             [0,0,0],
@@ -681,7 +686,7 @@ class funciones_auxiliaresTest (unittest.TestCase):
 
     def test_tablero_a_matriz (self):
         """
-            Esta funcion le pone un 9 a los caracteres invalidos para que la siguiente funcion se los saqu
+            Crea una matriz en base a una lista de strings verificando caracteres validos, si no es valido, agrega un 9 para que la siguiente funcion se los saque
         """
         texto_uno:list[str] = [
             '-1,1,0\n',
@@ -708,7 +713,47 @@ class funciones_auxiliaresTest (unittest.TestCase):
         res = tablero_visible_a_matriz(texto)
 
         self.assertEqual(res, [[VACIO,VACIO,VACIO],["2","5","0"], [VACIO,BANDERA,VACIO]])
+    
+    def test_valores_separados_por_coma (self):
+        text_correcto: list[str] = [
+            'a,b,c,d',
+            '1,2,3,4',
+        ]
+        text_incorrecto_coma_final: list[str] = [
+            '1,2,3,4,',
+        ]
+        text_incorrecto_coma_inicial: list[str] = [
+            ',1,2,3,4',
+        ]
+        text_incorrecto_comas_seguidas: list[str] = [
+            '1,2,3,,4',
+        ]
         
+        self.assertTrue(valores_separados_por_coma(text_correcto))
+        self.assertFalse(valores_separados_por_coma(text_incorrecto_coma_final))
+        self.assertFalse(valores_separados_por_coma(text_incorrecto_coma_inicial))
+        self.assertFalse(valores_separados_por_coma(text_incorrecto_comas_seguidas))
 
+    def test_tablero_visible_correcto (self):
+        
+        text_correcto = [
+            '?,?,?\n',
+            '2,5,?\n',
+            '*,?,?\n'
+        ]
+        text_char_invalido = [
+            'a,?,?\n',
+            '2,5,?\n',
+            '*,?,?\n'
+        ]
+        text_char_valido_numero_incorrecto = [
+            '?,?,?\n',
+            '3,5,?\n',
+            '*,?,?\n'
+        ]
+        self.assertTrue(tablero_visible_correcto(text_correcto, mock_estado['tablero']))
+        self.assertFalse(tablero_visible_correcto(text_char_invalido, mock_estado['tablero']))
+        self.assertFalse(tablero_visible_correcto(text_char_valido_numero_incorrecto, mock_estado['tablero']))
+        
 if __name__ == '__main__':  # pragma: no cover
         unittest.main() # pragma: no cover

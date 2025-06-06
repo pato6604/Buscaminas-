@@ -36,8 +36,6 @@ def dimension_correcta(tablero: list[list[int]], filas: int, columnas: int) -> b
             return False
     return True
 
-
-
 class colocar_minasTest(unittest.TestCase):
     def test_ejemplo(self):
         filas = 2
@@ -49,9 +47,6 @@ class colocar_minasTest(unittest.TestCase):
         self.assertTrue(son_solo_ceros_y_bombas(tablero))
         # Testeamos que haya una mina en el tablero
         self.assertEqual(cant_minas_en_tablero(tablero), minas)
-        
-
-
 
 class calcular_numerosTest(unittest.TestCase):
     def test_ejemplo(self):

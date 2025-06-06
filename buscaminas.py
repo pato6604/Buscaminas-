@@ -1,13 +1,7 @@
 import random
 from typing import Any
 import os
-from queue import Queue as Cola
-
-c = Cola()
-
-
-
-
+from typing import TextIO
 
 # Constantes para dibujar
 BOMBA = chr(128163)  # simbolo de una mina
@@ -40,23 +34,22 @@ def colocar_minas(filas:int, columnas: int, minas:int) -> list[list[int]]:
     
     crear_tablero_de_ceros(filas, columnas)
 
-    minas_en_tablero = 0
+    minas_en_tablero: int = 0
 
-    # pone las bombas
+    # coloca las minas en el tablero con indices aleatorios
     while minas_en_tablero != minas:
-        # agarra los indices de forma aleatoria (una celda)
         fila_random:int = random.randint(0,filas-1) 
         col_random:int = random.randint(0,columnas-1)
-        #agrega la bomba en la celda random
         if tablero[fila_random][col_random] == 0:
             tablero[fila_random][col_random] = -1
             minas_en_tablero += 1
 
     return tablero
 
-# # CHEQUEA QUE LA CELDA ESTE DENTRO DEL TABLERO
 def es_pos_valida (tablero: list[list[int]], celda: tuple[int,int]) -> bool:
-    """Verifica si la celda esta en el tablero  """
+    """
+    Verifica si la celda esta en el tablero mediante las final y celdas como indice
+    """
     filas_tablero:int = len(tablero)-1
     columnas_tablero:int = len(tablero[0])-1
 
@@ -72,15 +65,17 @@ def es_pos_valida (tablero: list[list[int]], celda: tuple[int,int]) -> bool:
 # # EJERCICIO 2 ------------------------------------------------------------------------------------
 
 def calcular_numeros(tablero: list[list[int]]) -> list[list[int]]:
-    """ Devuelve la cantidad de bombas adyacentes de una celda y lo reemplaza en la misma """
+    """ Calcular numero modifica las celdas del tablero donde hay 0 asignando la cantidad de bombas adyacentes a dicha celda, que son calculadas usando la funcion cant_bombas, ver el readme para observación """
+
     def cant_bombas (tablero: list[list[int]], celda: tuple[int,int]) -> int: 
-        """Devuelve la cantidad de bombas adyacentes a una celda  """
+        """Devuelve la cantidad de bombas adyacentes a una celda """
         
         cant_bombas: int = 0
         x:int = celda[0] 
         y: int = celda[1] 
         
-        list_posiciones: list[tuple[int,int]] = [
+        # Posiciones adyancentes a celda (x,y)
+        list_posiciones_adyacentes: list[tuple[int,int]] = [
             (x-1,y-1), 
             (x-1,y), 
             (x-1,y+1), 
@@ -91,21 +86,24 @@ def calcular_numeros(tablero: list[list[int]]) -> list[list[int]]:
             (x+1,y+1)
         ]
         
-        for coord in list_posiciones:
+        for coord in list_posiciones_adyacentes:
             if es_pos_valida(tablero, coord) and tablero[coord[0]][coord[1]] == -1:
                 cant_bombas += 1
         
         return cant_bombas
-     #reemplaza en cada celda el numero de bombas adyacentes
+    
     for fila in range(len(tablero)):
         for col in range(len(tablero)):
             if tablero[fila][col] != -1:
                 tablero[fila][col] = cant_bombas(tablero, (fila, col))
 
+    # observacion en el readme sobre este return tablero
     return tablero
 
+# EJERCICIO 3 ------------------------------------------------------------------------------------                
+
 def crear_tablero_visible (filas:int, columnas: int) -> list[list[str]]:
-    """Crea el tablero visible (con la misma longitud que el tablero)   """
+    """Crea el tablero visible con todos los campos con VACIO """
     tablero_visible: list[list[str]] = []
 
     for fila in range(filas):
@@ -114,11 +112,10 @@ def crear_tablero_visible (filas:int, columnas: int) -> list[list[str]]:
             tablero_visible[fila].append(VACIO)
 
     return tablero_visible
-
-# EJERCICIO 3 ------------------------------------------------------------------------------------                
                 
 def crear_juego(filas:int, columnas:int, minas:int) -> EstadoJuego:
     """Crea el juego con todos los parametros dados """
+    
     res: EstadoJuego = {
         "filas": filas,
         "columnas":columnas,
@@ -141,14 +138,11 @@ def obtener_estado_tablero_visible(estado: EstadoJuego) -> list[list[str]]:
 def marcar_celda(estado: EstadoJuego, fila: int, columna: int) -> None:
     """Marca la celda seleccionada con una bandera si no hay y la saca si hay """
 
-    tablero_visible: list[list[int]] = estado['tablero_visible']
-
     if estado['juego_terminado']:
         return
 
     if estado['tablero_visible'][fila][columna] == VACIO:
-        tablero_visible[fila][columna] = BANDERA
-        estado['tablero_visible'] = tablero_visible
+        estado['tablero_visible'][fila][columna] = BANDERA
         return
     if estado['tablero_visible'][fila][columna] == BANDERA:
         estado['tablero_visible'][fila][columna] = VACIO    
@@ -157,13 +151,16 @@ def marcar_celda(estado: EstadoJuego, fila: int, columna: int) -> None:
 # EJERCICIO 6 ---------------------------------------------------------------------------------
     
 def celdas_adyacentes (estado: EstadoJuego, celda:tuple[int,int], lista_ceros: list[tuple[int,int]]) -> None:
-    """Revela la celda si es un numero y si es cero agrega la coordenada a una lista de parametro para que recorra esas coordenadas recursivamente  """
+    """
+    Revela la celda si es un numero y si es cero agrega la coordenada a una lista de parametro para que recorra esas coordenadas recursivamente 
+    """
     
-    tablero = estado['tablero']
-    tablero_visible = estado['tablero_visible']
+    tablero: list[list[int]] = estado['tablero']
+    tablero_visible: list[list[str]] = estado['tablero_visible']
     x = celda[0]
     y = celda[1]
 
+    # Lista de posiciones adyacentes a la celda
     list_posiciones: list[tuple[int,int]] = [
         (x-1,y-1), 
         (x-1,y), 
@@ -175,29 +172,33 @@ def celdas_adyacentes (estado: EstadoJuego, celda:tuple[int,int], lista_ceros: l
         (x+1,y+1)
         ]
     
-    # POR CADA CELDA ADYACENTE A LA CELDA SELECCIONADA...
+    # Por cada celda adyacente
     for coords in list_posiciones:
-        # SI ES POSICION VALIDA, ES 0 Y NO ESTA REVELADA: SE GUARDA EN UNA LISTA
+        # Si es un 0 no descubierto le agrega las coordenadas a una lista
         if (es_pos_valida(tablero, coords) and (tablero[coords[0]][coords[1]] == 0)) and tablero_visible[coords[0]][coords[1]] != '0':
             lista_ceros.append(coords)
-        # SI ES POSICION VALIDA Y ES UN NUMERO, DESCUBRILO
+        # Si es un numero, descubre la celda.
         if es_pos_valida(tablero, coords) and (tablero[coords[0]][coords[1]] > 0):
             tablero_visible[coords[0]][coords[1]] = str(tablero[coords[0]][coords[1]])
+        # Despues de usar las coordenadas para la recursion, las elimino para evitar bucle infinito.
         if celda in lista_ceros:
             lista_ceros.remove(celda)
     return
             
 lista_ceros: list[tuple[int,int]] = []
-cola_Ceros: Cola[Any] = Cola()
 
-
-# REVELA LOS NUMEROS ADYACENTES A LAS BOMBAS Y LOS CAMINOS DE CEROS RECURSIVAMENTE
 def descubir_celdas_ceros (estado: EstadoJuego, celda: tuple[int,int], lista_ceros: list[tuple[int,int]]) -> None :
-    """La recursion en cuestion para descubrir las celdas  """
+    """ 
+    Requiere que la celda sea 0.
+    Revela la celda, y ejecuta la funcion celdas adyacentes para esa celda para luego hacer recursion sobre una variable global de lista de coordenadas de 0 hasta que la lista este vacia (Caso base = Lista vacia).
+    
+    Obs: La logica de ir sacando elementos de la lista para que la recursion no sea infinita esta en celdas adyacentes
+    """
     
     estado['tablero_visible'][celda[0]][celda[1]] = "0"
     
-    celdas_adyacentes(estado, celda, lista_ceros) # mete las posiciones de los 0 adyacentes y descubre las celdas 
+    celdas_adyacentes(estado, celda, lista_ceros) 
+
     for celda in lista_ceros:
         descubir_celdas_ceros(estado, celda, lista_ceros)
     return
@@ -214,32 +215,35 @@ def todas_celdas_seguras_descubiertas(tablero:list[list[int]], tablero_visible:l
 
 
 def descubrir_celda(estado: EstadoJuego, fila: int, columna: int) -> None:
-    """Revela la celda seleccionada, termina el juego (si revelas todas las celdas seguras o si revelas una bomba, en el segundo caso revela todas las bombas)""" 
+    """Revela la celda seleccionada, si es cero revela las adyacentes recursivamente y termina el juego si se verifican las condiciones""" 
     
     tablero: list[list[int]] = estado['tablero']
 
-    celda_invisible = tablero[fila][columna]
+    celda_invisible: int = tablero[fila][columna]
     
     if estado['juego_terminado'] == True:
         return
-    # termina el juego por perder
+    
+    # Si descubro bomba, juego terminado
     if celda_invisible == -1:
         estado["tablero_visible"][fila][columna] = BOMBA
         estado['juego_terminado'] = True
 
-        # mostrar todas las bombas
+        # Muestra todas las bombas
         for fila_tablero in range(len(tablero)):
             for celda in range(len(estado["tablero"][0])):
                 if tablero[fila_tablero][celda] == -1:
                     estado['tablero_visible'][fila_tablero][celda] = BOMBA
 
-    # revela la celda                 
+    # Si la celda es un numero, la descubre
     if celda_invisible > 0:
         estado["tablero_visible"][fila][columna] = str(celda_invisible)
         
+    # si la celda es un 0, la descubre y tambien todas las celdas adyacentes salvo que éstas tengan bomba alredeor
     if celda_invisible == 0:
         descubir_celdas_ceros(estado, (fila, columna), lista_ceros)
-    # termina el juego por ganar
+
+    # Termina el juego por ganar
     if celda_invisible != -1 and todas_celdas_seguras_descubiertas(tablero, estado['tablero_visible']):
         estado['juego_terminado'] = True
     return
@@ -247,11 +251,12 @@ def descubrir_celda(estado: EstadoJuego, fila: int, columna: int) -> None:
 # EJERCICIO 7 ------------------------------------------------------------------------------------
 
 def verificar_victoria(estado: EstadoJuego) -> bool:
-    """Verifica si ganaste  """
+    """Verifica si ganaste comparando las celdas descubiertas que no son bomba con las celdas a descubrir"""
     
     sumatoria: int = 0
     celdas_a_descubrir: int = (estado['filas'] * estado['columnas']) - estado["minas"]  # bien
-    tablero_visible = estado['tablero_visible']
+    tablero_visible: list[list[str]] = estado['tablero_visible']
+
     for fila in range(len(tablero_visible)):
         for col in range(len(tablero_visible[0])):
             if estado['tablero'][fila][col] != -1 and tablero_visible[fila][col] != VACIO and tablero_visible[fila][col] != BOMBA:
@@ -265,7 +270,7 @@ def verificar_victoria(estado: EstadoJuego) -> bool:
 # EJERCICIO 8 ------------------------------------------------------------------------------------
 
 def reiniciar_juego(estado: EstadoJuego) -> None:
-    """Reinicia el juego con un tablero distinto  """
+    """Reinicia el juego con un tablero distinto """
 
     tablero_nuevo: list[list[int]] = calcular_numeros(colocar_minas(estado['filas'], estado['columnas'], estado['minas']))
     
@@ -278,37 +283,15 @@ def reiniciar_juego(estado: EstadoJuego) -> None:
     estado['tablero_visible'] = crear_tablero_visible(estado['filas'], estado['columnas'])
     return
 
-def eliminar_espacios (s: str) -> str:
-    s_dos = ""
-    for i in s:
-        if i != ' ':
-            s_dos= s_dos + i
-    return s_dos
-
 # EJERCICIO 9 ------------------------------------------------------------------------------------
 
-def generar_linea_de_ceros(tablero: list[list[int]]):
-    
-    """Genera una linea de ceros separados por coma para comparar con la linea a guardar de guardar_estado(estado, ruta_directorio) y omitir la escritura de esa linea."""
-
-    linea_de_ceros: str = ""
-
-    for fila in range(len(tablero)):
-        if fila == len(tablero) -1:
-            linea_de_ceros = linea_de_ceros + str(0) 
-        else: 
-            linea_de_ceros = linea_de_ceros + str(0)+","
-    return linea_de_ceros
-    
 def guardar_estado(estado: EstadoJuego, ruta_directorio: str) -> None:
 
-    tablero = estado['tablero']
-    tablero_visible = estado['tablero_visible']
+    tablero: list[list[int]] = estado['tablero']
+    tablero_visible: list[list[str]] = estado['tablero_visible']
 
-    archivo_tablero = open(os.path.join(ruta_directorio, 'tablero.txt'), 'w')
-    archivo_tablero_visible = open(os.path.join(ruta_directorio, 'tablero_visible.txt'), 'w')
-
-    linea_de_ceros:str = generar_linea_de_ceros(tablero)
+    archivo_tablero: TextIO = open(os.path.join(ruta_directorio, 'tablero.txt'), 'w')
+    archivo_tablero_visible: TextIO = open(os.path.join(ruta_directorio, 'tablero_visible.txt'), 'w')
 
     # GENERA EL ARCHIVO TABLERO 
     for fila in range(len(tablero)):
@@ -319,10 +302,7 @@ def guardar_estado(estado: EstadoJuego, ruta_directorio: str) -> None:
             else:
                 linea= linea+str(tablero[fila][i])+","
         linea = linea + "\n"
-        if linea == linea_de_ceros + '\n':
-            linea = ""
-        else:
-            archivo_tablero.writelines(linea)
+        archivo_tablero.writelines(linea)
         linea = ""
         
     # GENERA EL ARCHIVO TABLERO_VISIBLE
@@ -359,6 +339,9 @@ def filas_iguales (texto: list[str], filas: int) -> bool:
     return len(texto) == filas
 
 def cantidad_comas (text: list[str]) -> int:
+    """
+        Calcula cantidad de comas por linea
+    """
     cant_comas: int = 0
     for linea in text:
         for char in linea:
@@ -367,6 +350,9 @@ def cantidad_comas (text: list[str]) -> int:
     return cant_comas
 
 def cantidad_comas_correcta (text: list[str], columnas:int) -> bool:
+    """
+        Verifica que la cantida de comas por linea sea correcta
+    """
     cant_comas: int = 0
     for linea in text:
         for char in linea:
@@ -377,31 +363,14 @@ def cantidad_comas_correcta (text: list[str], columnas:int) -> bool:
         cant_comas = 0
     return True
 
-mock_estado: EstadoJuego = {
-    'filas': 3, 
-    'columnas': 3,
-    'minas': 5, 
-    'tablero': [
-        [-1, -1, -1],
-        [2, 5, -1],
-        [0, 2, -1]
-        ],
-    'tablero_visible': [
-        [VACIO, VACIO, VACIO], 
-        ["2", "5", VACIO],
-        [VACIO, BANDERA, VACIO]
-        ],
-    'juego_terminado': False
-    }
-
 def tablero_visible_a_matriz (texto: list[str]) -> list[list[str]]:
     """
     Crea una matriz en base al archivo tablero_visible.txt
     """
     matriz: list[list[int]] = []
     cant_filas:int = len(texto)
-    char_permitidos: list[str] = ['?','0','1','2','3','4','5','6','7','8', "*"] 
-    indice = 0
+    char_permitidos: list[str] = ['?','0','1','2','3','4','5','6','7','8',"*"] 
+    indice: int = 0
     
     # agrega filas
     for fila in range(cant_filas):
@@ -430,7 +399,7 @@ def tablero_a_matriz (texto: list[str]) -> list[list[int]]:
     for fila in range(cant_filas):
         matriz.append([])
     
-    indice = 0
+    indice: int = 0
 
     for linea in texto:        
         for char_index in range(len(linea)):
@@ -447,8 +416,8 @@ def tablero_a_matriz (texto: list[str]) -> list[list[int]]:
     return matriz
 
 def matrices_iguales(m1: list[list[int]], m2: list[list[int]]) -> bool:
-    dimension_m1 = len(m1)*len(m1[0])
-    dimension_m2 = len(m2)*len(m2[0])
+    dimension_m1: int = len(m1)*len(m1[0])
+    dimension_m2: int = len(m2)*len(m2[0])
 
     if dimension_m1 != dimension_m2:
            return False
@@ -461,7 +430,7 @@ def matrices_iguales(m1: list[list[int]], m2: list[list[int]]) -> bool:
 def tiene_al_menos_una_bomba_y_numeros_correcto (tablero:list[list]) -> bool:
     cant_bombas : int = 0
 
-    tablero_archivo = []
+    tablero_archivo: list[list[int]] = []
 
     # COPIO LA MATRIZ
     for fila in range(len(tablero)):
@@ -476,23 +445,51 @@ def tiene_al_menos_una_bomba_y_numeros_correcto (tablero:list[list]) -> bool:
             else:
                 tablero[x][y] = 0
 
-    tablero_con_numeros = calcular_numeros(tablero)
-
+    tablero_con_numeros: list[list[int]] = calcular_numeros(tablero)
     if matrices_iguales(tablero_archivo, tablero_con_numeros) and cant_bombas > 1:
         return True
     else:
         return False
+
+def valores_separados_por_coma (texto:list[str]) -> bool:
     
+    for linea in texto:
+        for i in range(len(linea)):
+            if linea[0] == ',':
+                return False
+            if linea[i] == ',' and linea[i+1] == ',':
+                return False
+            if linea[i] == linea[len(linea)-1] and linea[i] == ',':
+                return False
+    return True
+
+def tablero_visible_correcto (text: list[str], tablero: list[list[int]]) -> bool:
+
+    chars_permitidos: list[str] = ['0','1','2','3','4','5','6','7','8','*','?',',', '\n', ]
+
+    for linea in text:
+        for char in linea:
+            if char not in chars_permitidos:
+                return False
+
+    tablero_visible: list[list[str]] = tablero_visible_a_matriz(text)
+
+    for x in range(len(tablero)):
+        for y in range(len(tablero[0])):
+            if tablero_visible[x][y] != BANDERA and tablero_visible[x][y] != VACIO and tablero_visible[x][y] != str(tablero[x][y]):
+                return False
+    return True
+
 def cargar_estado(estado: EstadoJuego, ruta_directorio: str) -> bool:
 
     if not existe_archivo(ruta_directorio, 'tablero.txt')  or not existe_archivo(ruta_directorio, 'tablero_visible.txt'):
         return False
 
-    archivo_tablero = open(os.path.join(ruta_directorio, 'tablero.txt'))
-    tablero_read_lines = archivo_tablero.readlines()
+    archivo_tablero: TextIO = open(os.path.join(ruta_directorio, 'tablero.txt'))
+    tablero_read_lines: list[str] = archivo_tablero.readlines()
 
-    archivo_tablero_visible = open(os.path.join(ruta_directorio, 'tablero_visible.txt'))
-    tablero_visible_read_lines = archivo_tablero_visible.readlines()
+    archivo_tablero_visible: TextIO = open(os.path.join(ruta_directorio, 'tablero_visible.txt'))
+    tablero_visible_read_lines: list[str] = archivo_tablero_visible.readlines()
 
     tablero_txt_a_matriz: list[list[int]] = tablero_a_matriz(tablero_read_lines)
 
@@ -511,6 +508,12 @@ def cargar_estado(estado: EstadoJuego, ruta_directorio: str) -> bool:
         archivo_tablero_visible.close()
         return False
 
+    if not valores_separados_por_coma(tablero_visible_read_lines) or not valores_separados_por_coma(tablero_read_lines):
+        return False
+
+    if not tablero_visible_correcto(tablero_visible_read_lines, tablero_txt_a_matriz):
+        return False
+
     cant_bombas_tablero:int = 0
     # calcula las bombas
     for fila in tablero_txt_a_matriz:
@@ -518,12 +521,12 @@ def cargar_estado(estado: EstadoJuego, ruta_directorio: str) -> bool:
             if celda == -1:
                 cant_bombas_tablero += 1  
 
-    estado['filas'] = len(tablero_read_lines)
-    estado['columnas'] = cantidad_comas(tablero_read_lines[0]) + 1
     estado['minas'] = cant_bombas_tablero
     estado['juego_terminado'] = False
     estado['tablero'] = tablero_txt_a_matriz
     estado['tablero_visible'] = tablero_visible_a_matriz(tablero_visible_read_lines)
+    estado['filas'] = len(tablero_read_lines)
+    estado['columnas'] = cantidad_comas(tablero_read_lines[0]) + 1
 
     archivo_tablero.close()
     archivo_tablero_visible.close()
