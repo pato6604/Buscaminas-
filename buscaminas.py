@@ -24,13 +24,14 @@ def existe_archivo(ruta_directorio: str, nombre_archivo:str) -> bool:
 # EJERCICIO 1 ------------------------------------------------------------------------------------
 
 def colocar_minas(filas:int, columnas: int, minas:int) -> list[list[int]]:
-    # FILAS Y COLUMNAS NO ES INDICE
+    """Genera un tablero (de longitud filas * columnas) donde estan repartidas las minas (-1) aleatoriamnete  """
+    
     tablero:list[list[int]] = []
 
     # inicializa el tablero con todo 0
     def crear_tablero_de_ceros (filas:int, columnas: int) -> None:
-    # FILAS Y COLUMNAS NO ES INDICE
-
+        """Genera el tablero de longitud filas * columnas con todo 0 """
+      
         for fila in range(filas):
             tablero.append([])
             for col in range(columnas):
@@ -55,7 +56,7 @@ def colocar_minas(filas:int, columnas: int, minas:int) -> list[list[int]]:
 
 # # CHEQUEA QUE LA CELDA ESTE DENTRO DEL TABLERO
 def es_pos_valida (tablero: list[list[int]], celda: tuple[int,int]) -> bool:
-    # REQUIERE CELDA ES INDEX
+    """Verifica si la celda esta en el tablero  """
     filas_tablero:int = len(tablero)-1
     columnas_tablero:int = len(tablero[0])-1
 
@@ -71,9 +72,9 @@ def es_pos_valida (tablero: list[list[int]], celda: tuple[int,int]) -> bool:
 # # EJERCICIO 2 ------------------------------------------------------------------------------------
 
 def calcular_numeros(tablero: list[list[int]]) -> list[list[int]]:
-    # DEVUELVE LA CANTIDAD DE BOMBAS ADYACENTES DE UNA CELDA
+    """ Devuelve la cantidad de bombas adyacentes de una celda y lo reemplaza en la misma """
     def cant_bombas (tablero: list[list[int]], celda: tuple[int,int]) -> int: 
-        # requiere que celda pertenece a tablero y sea el indice
+        """Devuelve la cantidad de bombas adyacentes a una celda  """
         
         cant_bombas: int = 0
         x:int = celda[0] 
@@ -104,7 +105,7 @@ def calcular_numeros(tablero: list[list[int]]) -> list[list[int]]:
     return tablero
 
 def crear_tablero_visible (filas:int, columnas: int) -> list[list[str]]:
-
+    """Crea el tablero visible (con la misma longitud que el tablero)   """
     tablero_visible: list[list[str]] = []
 
     for fila in range(filas):
@@ -117,7 +118,7 @@ def crear_tablero_visible (filas:int, columnas: int) -> list[list[str]]:
 # EJERCICIO 3 ------------------------------------------------------------------------------------                
                 
 def crear_juego(filas:int, columnas:int, minas:int) -> EstadoJuego:
-
+    """Crea el juego con todos los parametros dados """
     res: EstadoJuego = {
         "filas": filas,
         "columnas":columnas,
@@ -132,16 +133,13 @@ def crear_juego(filas:int, columnas:int, minas:int) -> EstadoJuego:
 # EJERCICIO 4 ------------------------------------------------------------------------------------
 
 def obtener_estado_tablero_visible(estado: EstadoJuego) -> list[list[str]]:
+    """Obtiene el estado del tablero visible  """
     return estado["tablero_visible"]
 
 # EJERCICIO 5 ------------------------------------------------------------------------------------
 
 def marcar_celda(estado: EstadoJuego, fila: int, columna: int) -> None:
-    # fila y columna es por indice**
-    # celda = estado[fila][columna]
-    # modifica estado
-    # si la celda seleccionada es bandera, asignale vacio, y si es vacio asignale bandera
-    # asegura que ninguna otra celda cambia de valor
+    """Marca la celda seleccionada con una bandera si no hay y la saca si hay """
 
     tablero_visible: list[list[int]] = estado['tablero_visible']
 
@@ -158,9 +156,9 @@ def marcar_celda(estado: EstadoJuego, fila: int, columna: int) -> None:
 
 # EJERCICIO 6 ---------------------------------------------------------------------------------
     
-    # REVELA LA CELDA SI ES NUMERO Y SI ES CERO AGREGA LA COORDENADA A UNA LISTA DE PARAMETRO PARA QUE RECORRA ESAS COORDENADAS RECURSIVAMENTE
 def celdas_adyacentes (estado: EstadoJuego, celda:tuple[int,int], lista_ceros: list[tuple[int,int]]) -> None:
-    # requiere celda y lista de ceros sean coordenadas de tipo indice
+    """Revela la celda si es un numero y si es cero agrega la coordenada a una lista de parametro para que recorra esas coordenadas recursivamente  """
+    
     tablero = estado['tablero']
     tablero_visible = estado['tablero_visible']
     x = celda[0]
@@ -195,7 +193,7 @@ cola_Ceros: Cola[Any] = Cola()
 
 # REVELA LOS NUMEROS ADYACENTES A LAS BOMBAS Y LOS CAMINOS DE CEROS RECURSIVAMENTE
 def descubir_celdas_ceros (estado: EstadoJuego, celda: tuple[int,int], lista_ceros: list[tuple[int,int]]) -> None :
-    # requiere celda es posicion de tipo index, lo mismo lista_ceros
+    """La recursion en cuestion para descubrir las celdas  """
     
     estado['tablero_visible'][celda[0]][celda[1]] = "0"
     
@@ -205,6 +203,8 @@ def descubir_celdas_ceros (estado: EstadoJuego, celda: tuple[int,int], lista_cer
     return
 
 def todas_celdas_seguras_descubiertas(tablero:list[list[int]], tablero_visible:list[list[int]]) -> bool:
+    """Chequea si todas las celdas seguras esten descubiertas  """
+    
     for x in range(len(tablero_visible)):
         for y in range(len(tablero_visible[0])):
             # si encuentro uno que no es bomba cubierto devuelvo false, sino significa que todos estan descubiertos (true) 
@@ -212,12 +212,9 @@ def todas_celdas_seguras_descubiertas(tablero:list[list[int]], tablero_visible:l
                 return False
     return True       
 
-# SI LA CELDA ES BOMBA, LA REVELA
-# SI LA CELDA ES UN NUMERO, LO REVELA
-# SI ES 0, REVELA LOS 0 ADYACENTES Y LOS NUMEROS CON BOMBA ADYACENTE
+
 def descubrir_celda(estado: EstadoJuego, fila: int, columna: int) -> None:
-    # fila y columna son indices
-    # requiere que la celda de tablero_visible este VACIA
+    """Revela la celda seleccionada, termina el juego (si revelas todas las celdas seguras o si revelas una bomba, en el segundo caso revela todas las bombas)""" 
     
     tablero: list[list[int]] = estado['tablero']
 
@@ -225,7 +222,7 @@ def descubrir_celda(estado: EstadoJuego, fila: int, columna: int) -> None:
     
     if estado['juego_terminado'] == True:
         return
-    
+    # termina el juego por perder
     if celda_invisible == -1:
         estado["tablero_visible"][fila][columna] = BOMBA
         estado['juego_terminado'] = True
@@ -236,12 +233,13 @@ def descubrir_celda(estado: EstadoJuego, fila: int, columna: int) -> None:
                 if tablero[fila_tablero][celda] == -1:
                     estado['tablero_visible'][fila_tablero][celda] = BOMBA
 
+    # revela la celda                 
     if celda_invisible > 0:
         estado["tablero_visible"][fila][columna] = str(celda_invisible)
         
     if celda_invisible == 0:
         descubir_celdas_ceros(estado, (fila, columna), lista_ceros)
-    
+    # termina el juego por ganar
     if celda_invisible != -1 and todas_celdas_seguras_descubiertas(tablero, estado['tablero_visible']):
         estado['juego_terminado'] = True
     return
@@ -249,7 +247,8 @@ def descubrir_celda(estado: EstadoJuego, fila: int, columna: int) -> None:
 # EJERCICIO 7 ------------------------------------------------------------------------------------
 
 def verificar_victoria(estado: EstadoJuego) -> bool:
-
+    """Verifica si ganaste  """
+    
     sumatoria: int = 0
     celdas_a_descubrir: int = (estado['filas'] * estado['columnas']) - estado["minas"]  # bien
     tablero_visible = estado['tablero_visible']
@@ -266,6 +265,7 @@ def verificar_victoria(estado: EstadoJuego) -> bool:
 # EJERCICIO 8 ------------------------------------------------------------------------------------
 
 def reiniciar_juego(estado: EstadoJuego) -> None:
+    """Reinicia el juego con un tablero distinto  """
 
     tablero_nuevo: list[list[int]] = calcular_numeros(colocar_minas(estado['filas'], estado['columnas'], estado['minas']))
     
@@ -279,6 +279,7 @@ def reiniciar_juego(estado: EstadoJuego) -> None:
     return
 
 def eliminar_espacios (s: str) -> str:
+    """Elimina espacios en un str """
     s_dos = ""
     for i in s:
         if i != ' ':
@@ -289,9 +290,7 @@ def eliminar_espacios (s: str) -> str:
 
 def generar_linea_de_ceros(tablero: list[list[int]]):
     
-    """
-        Genera una linea de ceros separados por coma para comparar con la linea a guardar de guardar_estado(estado, ruta_directorio) y omitir la escritura de esa linea.
-    """
+    """Genera una linea de ceros separados por coma para comparar con la linea a guardar de guardar_estado(estado, ruta_directorio) y omitir la escritura de esa linea."""
 
     linea_de_ceros: str = ""
 
